@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn to build a Finite State Machine in Unity 6 - Create EntityState, StateMachine, and Player scripts for RPG character controller">
+    <meta name="keywords"
+        content="Unity 6, State Machine implementation, C# FSM, RPG character controller, Unity scripting">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#667eea">
+
+    <title>Lesson 2: Building the State Machine | Unity RPG Course</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🏗️ Building the Finite State Machine</h1>
+            <p>Implement the core State Machine architecture in Unity 6</p>
+        </header>
+
+        <div class="content">
+
+            <!-- Time Overview -->
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-left: none;">
+                <h4 style="color: white;">⏱️ Lesson 2: State Machine Implementation</h4>
+                <p style="color: rgba(255,255,255,0.9);">In this lesson, you'll write the actual code for your State
+                    Machine system. We'll create three essential scripts that work together to manage character states.
+                    This is the foundation of your entire RPG character controller!</p>
+            </div>
+
+            <!-- Section 1: Introduction -->
+            <div class="topic">
+                <h2>🔹 What We're Building Today</h2>
+
+                <div class="concept">
+                    <h3>📋 Three Core Scripts:</h3>
+                    <p>The State Machine requires multiple scripts that work together. Each script has a specific
+                        purpose:</p>
+                </div>
+
+                <table style="margin: 20px 0;">
+                    <tr>
+                        <th>Script</th>
+                        <th>Purpose</th>
+                        <th>Needs MonoBehaviour?</th>
+                    </tr>
+                    <tr>
+                        <td><strong>EntityState</strong></td>
+                        <td>Base class for all states (Idle, Jump, Attack, etc.)</td>
+                        <td>❌ No</td>
+                    </tr>
+                    <tr>
+                        <td><strong>StateMachine</strong></td>
+                        <td>Manages current state and handles state transitions</td>
+                        <td>❌ No</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Player</strong></td>
+                        <td>Runs the state machine and connects to Unity</td>
+                        <td>✅ Yes</td>
+                    </tr>
+                </table>
+
+                <div class="tip">
+                    <strong>💡 Important!</strong> The scripts make sense when you see them all together. Follow along
+                    step by step, and we'll explain all the connections at the end!
+                </div>
+            </div>
+
+            <!-- Section 2: Creating EntityState Script -->
+            <div class="topic">
+                <h2>🔹 Step 1: Creating the EntityState Script</h2>
+
+                <div class="concept">
+                    <h3>📝 Create the Script:</h3>
+                    <p>In Unity, create a new C# script called <strong>EntityState</strong>.</p>
+                </div>
+
+                <h3>🔑 Understanding EntityState:</h3>
+                <div class="key-points">
+                    <p><strong>EntityState</strong> serves as a <em>parent class</em> for all specific states (like
+                        IdleState, JumpState, AttackState). It contains the common functionality that every state needs.
+                    </p>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">EntityState.cs - Complete Code</div>
+                    <pre><code>using UnityEngine;
+
+public class EntityState
+{
+    protected StateMachine stateMachine;
+    protected string stateName;
+
+    // Constructor - called when creating a new state instance
+    public EntityState(StateMachine stateMachine, string stateName)
+    {
+        this.stateMachine = stateMachine;
+        this.stateName = stateName;
+    }
+
+    // Called once when entering this state
+    public virtual void Enter()
+    {
+        Debug.Log("I enter " + stateName);
+    }
+
+    // Called every frame while this state is active
+    public virtual void Update()
+    {
+        Debug.Log("I run update of " + stateName);
+    }
+
+    // Called once when exiting this state
+    public virtual void Exit()
+    {
+        Debug.Log("I exit " + stateName);
+    }
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">🔍 Code Breakdown:</h3>
+
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">❌ No MonoBehaviour!</h4>
+                    <pre><code>public class EntityState  // Not: public class EntityState : MonoBehaviour</code></pre>
+                    <p><strong>Why?</strong> MonoBehaviour is only needed for scripts attached to GameObjects.
+                        EntityState is a pure C# class that will never be attached to anything in the Inspector.</p>
+                    <div class="tip" style="margin-top: 15px;">
+                        <strong>Result:</strong> Can't use Start(), Awake(), or Update() directly. But we'll work around
+                        this!
+                    </div>
+                </div>
+
+                <div style="background: #f0f4ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">🔐 Protected Variables</h4>
+                    <pre><code>protected StateMachine stateMachine;
+protected string stateName;</code></pre>
+                    <p><strong>What is "protected"?</strong></p>
+                    <ul>
+                        <li><strong>Private:</strong> Only this class can access it</li>
+                        <li><strong>Public:</strong> Any class can access it</li>
+                        <li><strong>Protected:</strong> This class AND child classes can access it</li>
+                    </ul>
+                    <div
+                        style="margin-top: 15px; padding: 15px; background: white; border-left: 4px solid #667eea; border-radius: 5px;">
+                        <strong>Why protected?</strong> Future states like IdleState and AttackState (which inherit from
+                        EntityState) will need access to stateMachine to trigger state transitions!
+                    </div>
+                </div>
+
+                <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #ff9800;">🏗️ Constructor</h4>
+                    <pre><code>public EntityState(StateMachine stateMachine, string stateName)
+{
+    this.stateMachine = stateMachine;
+    this.stateName = stateName;
+}</code></pre>
+                    <p><strong>What is a Constructor?</strong></p>
+                    <p>A constructor is a special method called <em>automatically</em> when you create a new instance of
+                        the class.</p>
+
+                    <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 5px;">
+                        <strong>Example Usage:</strong>
+                        <pre><code>// When you write this line:
+EntityState idleState = new EntityState(myStateMachine, "Idle");
+
+// The constructor automatically runs and sets:
+// this.stateMachine = myStateMachine
+// this.stateName = "Idle"</code></pre>
+                    </div>
+
+                    <div class="tip" style="margin-top: 15px;">
+                        <strong>The "this" keyword:</strong> <code>this.stateMachine</code> refers to the variable
+                        declared at the top of the class, while <code>stateMachine</code> (without "this") refers to the
+                        parameter passed into the constructor.
+                    </div>
+                </div>
+
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #4caf50;">✨ Virtual Methods</h4>
+                    <pre><code>public virtual void Enter() { }
+public virtual void Update() { }
+public virtual void Exit() { }</code></pre>
+                    <p><strong>What is "virtual"?</strong></p>
+                    <p>The <code>virtual</code> keyword allows child classes to <strong>override</strong> this method
+                        with their own custom behavior.</p>
+
+                    <table style="margin-top: 15px;">
+                        <tr>
+                            <th>Method</th>
+                            <th>When It's Called</th>
+                            <th>Purpose</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Enter()</strong></td>
+                            <td>Once when entering the state</td>
+                            <td>Initialize variables, start animations, reset timers</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Update()</strong></td>
+                            <td>Every frame while state is active</td>
+                            <td>Run state-specific logic (check input, move character)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Exit()</strong></td>
+                            <td>Once when leaving the state</td>
+                            <td>Clean up, stop animations, reset values</td>
+                        </tr>
+                    </table>
+
+                    <div
+                        style="margin-top: 15px; padding: 15px; background: white; border-left: 4px solid #4caf50; border-radius: 5px;">
+                        <strong>Example:</strong> Later, your AttackState can override Enter() to start the attack
+                        animation, override Update() to detect enemies, and override Exit() to reset the attack
+                        cooldown!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Creating StateMachine Script -->
+            <div class="topic">
+                <h2>🔹 Step 2: Creating the StateMachine Script</h2>
+
+                <div class="concept">
+                    <h3>📝 Create the Script:</h3>
+                    <p>In Unity, create a new C# script called <strong>StateMachine</strong>.</p>
+                </div>
+
+                <h3>🔑 Understanding StateMachine:</h3>
+                <div class="key-points">
+                    <p><strong>StateMachine</strong> is the manager. It keeps track of which state is currently active
+                        and handles switching between states.</p>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">StateMachine.cs - Complete Code</div>
+                    <pre><code>using UnityEngine;
+
+public class StateMachine
+{
+    // Current active state (public to read, private to set)
+    public EntityState CurrentState { get; private set; }
+
+    // Called once at start to set the initial state
+    public void Initialize(EntityState startState)
+    {
+        CurrentState = startState;
+        CurrentState.Enter();
+    }
+
+    // Called to transition from current state to a new state
+    public void ChangeState(EntityState newState)
+    {
+        CurrentState.Exit();      // Clean up old state
+        CurrentState = newState;  // Switch to new state
+        CurrentState.Enter();     // Initialize new state
+    }
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">🔍 Code Breakdown:</h3>
+
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">🔐 Encapsulation with Properties</h4>
+                    <pre><code>public EntityState CurrentState { get; private set; }</code></pre>
+                    <p><strong>What does this mean?</strong></p>
+                    <ul>
+                        <li><strong>public get:</strong> Any script can READ the current state</li>
+                        <li><strong>private set:</strong> Only StateMachine can CHANGE the current state</li>
+                    </ul>
+                    <div
+                        style="margin-top: 15px; padding: 15px; background: white; border-left: 4px solid #667eea; border-radius: 5px;">
+                        <strong>Why?</strong> This protects the state machine. Other scripts can check which state is
+                        active, but only the StateMachine class can actually change it through Initialize() or
+                        ChangeState() methods.
+                    </div>
+                </div>
+
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #4caf50;">🚀 Initialize Method</h4>
+                    <pre><code>public void Initialize(EntityState startState)
+{
+    CurrentState = startState;
+    CurrentState.Enter();
+}</code></pre>
+                    <p><strong>Purpose:</strong> Set the first state when the game starts.</p>
+                    <div style="margin-top: 15px; padding: 15px; background: white; border-radius: 5px;">
+                        <strong>Step by step:</strong>
+                        <ol style="margin-left: 20px; margin-top: 10px;">
+                            <li>Assign the starting state to CurrentState</li>
+                            <li>Call Enter() on that state to initialize it</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #ff9800;">🔄 ChangeState Method - THE MOST IMPORTANT!</h4>
+                    <pre><code>public void ChangeState(EntityState newState)
+{
+    CurrentState.Exit();      // Step 1: Clean up old state
+    CurrentState = newState;  // Step 2: Switch to new state
+    CurrentState.Enter();     // Step 3: Initialize new state
+}</code></pre>
+                    <p><strong>This is the heart of the State Machine!</strong> Every state transition goes through this
+                        method.</p>
+
+                    <div
+                        style="margin-top: 20px; padding: 20px; background: white; border-radius: 8px; border: 2px solid #ff9800;">
+                        <strong>🎬 Example Flow: Jump → Idle</strong>
+                        <ol style="margin-left: 20px; margin-top: 10px;">
+                            <li><strong>CurrentState.Exit():</strong> Run JumpState's Exit() - stop jump animation,
+                                reset variables</li>
+                            <li><strong>CurrentState = newState:</strong> Update CurrentState to point to IdleState</li>
+                            <li><strong>CurrentState.Enter():</strong> Run IdleState's Enter() - start idle animation,
+                                reset timer</li>
+                        </ol>
+                    </div>
+
+                    <div class="key-points" style="margin-top: 15px;">
+                        <h4>💡 Key Insight:</h4>
+                        <p>We're not "physically entering" a state. We're just calling methods named Enter() and Exit()
+                            to manage the lifecycle of each state!</p>
+                    </div>
+                </div>
+
+                <div class="tip">
+                    <strong>🎉 That's It!</strong> This is ALL the code you need for StateMachine for the entire
+                    project! We won't modify this script much (maybe one small improvement later).
+                </div>
+            </div>
+
+            <!-- Section 4: Creating Player Script -->
+            <div class="topic">
+                <h2>🔹 Step 3: Creating the Player Script</h2>
+
+                <div class="concept">
+                    <h3>📝 Create the Script:</h3>
+                    <p>In Unity, create a new C# script called <strong>Player</strong>.</p>
+                </div>
+
+                <h3>🔑 Understanding Player:</h3>
+                <div class="key-points">
+                    <p><strong>Player</strong> is the glue. It creates the StateMachine, creates the states, and runs
+                        them every frame using Unity's Update() method.</p>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">Player.cs - Complete Code</div>
+                    <pre><code>using UnityEngine;
+
+public class Player : MonoBehaviour
+{
+    private StateMachine stateMachine;
+    private EntityState idleState;
+
+    private void Awake()
+    {
+        // Create the state machine
+        stateMachine = new StateMachine();
+        
+        // Create the idle state
+        idleState = new EntityState(stateMachine, "Idle State");
+    }
+
+    private void Start()
+    {
+        // Set idle as the starting state
+        stateMachine.Initialize(idleState);
+    }
+
+    private void Update()
+    {
+        // Run the current state's update every frame
+        stateMachine.CurrentState.Update();
+    }
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">🔍 Code Breakdown:</h3>
+
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">✅ YES, We Need MonoBehaviour!</h4>
+                    <pre><code>public class Player : MonoBehaviour</code></pre>
+                    <p><strong>Why?</strong> We need access to Unity lifecycle methods like Awake(), Start(), and
+                        Update().</p>
+                </div>
+
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #4caf50;">🔧 Awake() - Creating Instances</h4>
+                    <pre><code>private void Awake()
+{
+    stateMachine = new StateMachine();
+    idleState = new EntityState(stateMachine, "Idle State");
+}</code></pre>
+                    <p><strong>What's happening?</strong></p>
+                    <ul>
+                        <li><code>new StateMachine()</code> - Create a new state machine instance</li>
+                        <li><code>new EntityState(stateMachine, "Idle State")</code> - Create an idle state and pass it
+                            the state machine reference and a name</li>
+                    </ul>
+                    <div class="tip" style="margin-top: 15px;">
+                        <strong>Why in Awake?</strong> We initialize variables in Awake() before Start() runs, following
+                        Unity best practices.
+                    </div>
+                </div>
+
+                <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #ff9800;">🏁 Start() - Initializing the State Machine</h4>
+                    <pre><code>private void Start()
+{
+    stateMachine.Initialize(idleState);
+}</code></pre>
+                    <p><strong>This tells the state machine to begin with IdleState!</strong></p>
+                    <p>Remember, Initialize() sets CurrentState and calls Enter() on it.</p>
+                </div>
+
+                <div style="background: #f0f4ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">🔄 Update() - The Workaround!</h4>
+                    <pre><code>private void Update()
+{
+    stateMachine.CurrentState.Update();
+}</code></pre>
+                    <p><strong>This is the clever solution!</strong></p>
+                    <div
+                        style="margin-top: 15px; padding: 15px; background: white; border-left: 4px solid #667eea; border-radius: 5px;">
+                        <strong>The Problem:</strong> EntityState doesn't have MonoBehaviour, so it can't run its own
+                        Update().<br><br>
+                        <strong>The Solution:</strong> Player's Update() (which DOES run every frame) calls the current
+                        state's Update() method!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 5: Testing -->
+            <div class="topic">
+                <h2>🔹 Step 4: Testing the State Machine</h2>
+
+                <div class="concept">
+                    <h3>🧪 Let's Test It!</h3>
+                </div>
+
+                <h3>📋 Setup Steps:</h3>
+                <ol style="margin-left: 20px; line-height: 2;">
+                    <li>In Unity, create a new <strong>Empty GameObject</strong></li>
+                    <li>Rename it to <strong>"Player"</strong></li>
+                    <li>Drag the <strong>Player</strong> script onto it</li>
+                    <li>Open the <strong>Console</strong> window (Window → General → Console)</li>
+                    <li>Click <strong>Play</strong>!</li>
+                </ol>
+
+                <h3 style="margin-top: 30px;">✅ Expected Results:</h3>
+                <div
+                    style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #4caf50;">
+                    <h4 style="color: #4caf50;">Console Output:</h4>
+                    <pre style="background: #1e1e1e; color: #4caf50; padding: 15px; border-radius: 8px;"><code>I enter Idle State
+I run update of Idle State
+I run update of Idle State
+I run update of Idle State
+...
+(Update repeats every frame)</code></pre>
+                </div>
+
+                <div class="key-points">
+                    <h4>🎉 Congratulations!</h4>
+                    <p>You've successfully created a working State Machine! This is <strong>60% of the FSM
+                            functionality</strong>. The hard part is done!</p>
+                    <p style="margin-top: 15px;"><strong>What you've accomplished:</strong></p>
+                    <ul>
+                        <li>✅ Created a reusable EntityState base class</li>
+                        <li>✅ Built a StateMachine manager</li>
+                        <li>✅ Connected everything through the Player script</li>
+                        <li>✅ Successfully enter a state and run its update</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 6: How It All Works Together -->
+            <div class="topic">
+                <h2>🔹 How Everything Connects</h2>
+
+                <div
+                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 15px; margin: 25px 0; color: white;">
+                    <h3 style="color: white; text-align: center; margin-bottom: 25px;">🔗 The Complete Flow</h3>
+
+                    <div
+                        style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                        <h4 style="color: white;">1️⃣ Game Starts</h4>
+                        <ul style="line-height: 1.8;">
+                            <li>Player's <code>Awake()</code> runs</li>
+                            <li>Creates new StateMachine instance</li>
+                            <li>Creates new EntityState instance (IdleState)</li>
+                        </ul>
+                    </div>
+
+                    <div
+                        style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                        <h4 style="color: white;">2️⃣ Initialization</h4>
+                        <ul style="line-height: 1.8;">
+                            <li>Player's <code>Start()</code> runs</li>
+                            <li>Calls <code>stateMachine.Initialize(idleState)</code></li>
+                            <li>StateMachine sets CurrentState = idleState</li>
+                            <li>StateMachine calls <code>idleState.Enter()</code></li>
+                            <li>Console shows: "I enter Idle State"</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+                        <h4 style="color: white;">3️⃣ Every Frame</h4>
+                        <ul style="line-height: 1.8;">
+                            <li>Player's <code>Update()</code> runs</li>
+                            <li>Calls <code>stateMachine.CurrentState.Update()</code></li>
+                            <li>This runs <code>idleState.Update()</code></li>
+                            <li>Console shows: "I run update of Idle State"</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div
+                    style="background: #f0f4ff; padding: 25px; border-radius: 10px; margin: 25px 0; border: 3px solid #667eea;">
+                    <h4 style="color: #667eea; margin-bottom: 15px;">🎯 Key Concepts Recap</h4>
+
+                    <table>
+                        <tr>
+                            <th>Concept</th>
+                            <th>Explanation</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Constructor</strong></td>
+                            <td>Special method called when creating <code>new ClassName()</code></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Virtual</strong></td>
+                            <td>Allows child classes to override the method</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Protected</strong></td>
+                            <td>Accessible by this class and child classes only</td>
+                        </tr>
+                        <tr>
+                            <td><strong>this keyword</strong></td>
+                            <td>Refers to the current object's variable/method</td>
+                        </tr>
+                        <tr>
+                            <td><strong>{ get; private set; }</strong></td>
+                            <td>Public to read, private to modify (encapsulation)</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Section 7: Optional Improvement -->
+            <div class="topic">
+                <h2>🔹 Optional: Making StateMachine Private</h2>
+
+                <div class="concept">
+                    <h3>🔧 Small Refinement:</h3>
+                    <p>In the video, we initially made stateMachine public, but then realized it's better to keep it
+                        private since we're only using it within the Player script.</p>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">Player.cs - Updated (Optional)</div>
+                    <pre><code>using UnityEngine;
+
+public class Player : MonoBehaviour
+{
+    // Changed from public to private
+    private StateMachine stateMachine;
+    private EntityState idleState;
+
+    private void Awake()
+    {
+        stateMachine = new StateMachine();
+        idleState = new EntityState(stateMachine, "Idle State");
+    }
+
+    private void Start()
+    {
+        stateMachine.Initialize(idleState);
+    }
+
+    private void Update()
+    {
+        stateMachine.CurrentState.Update();
+    }
+}</code></pre>
+                </div>
+
+                <div class="tip">
+                    <strong>Best Practice:</strong> Keep variables private unless you have a specific reason to expose
+                    them. We might make it public later when we actually need external access!
+                </div>
+            </div>
+
+            <!-- Section 8: What's Next -->
+            <div class="topic">
+                <h2>🔹 What's Next?</h2>
+
+                <div class="key-points">
+                    <h4>🚀 In the Upcoming Lessons:</h4>
+                    <ul>
+                        <li><strong>Add More States</strong> - Create MoveState, JumpState, AttackState</li>
+                        <li><strong>State Transitions</strong> - Learn to switch between states based on input</li>
+                        <li><strong>Passing More Data</strong> - Give states access to Rigidbody, Animator, etc.</li>
+                        <li><strong>State-Specific Logic</strong> - Write unique behavior for each state</li>
+                        <li><strong>Animation Integration</strong> - Connect states to animation clips</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background: #e8f5e9; padding: 25px; border-radius: 10px; margin: 25px 0; border: 2px solid #4caf50;">
+                    <h4 style="color: #4caf50; margin-bottom: 15px;">✅ You've Completed the Foundation!</h4>
+                    <p>The hardest part is done. From here, it gets easier because you'll just be:</p>
+                    <ol style="margin-left: 20px; margin-top: 15px; line-height: 2;">
+                        <li>Creating new state classes that inherit from EntityState</li>
+                        <li>Overriding Enter(), Update(), and Exit() with custom logic</li>
+                        <li>Calling stateMachine.ChangeState() when you want to transition</li>
+                    </ol>
+                    <p style="margin-top: 20px;"><strong>Everything scales from what you built today!</strong></p>
+                </div>
+            </div>
+
+            <!-- Section 9: Practice & Homework -->
+            <div class="topic"
+                style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px;">
+                <h2 style="color: #667eea;">📝 Practice Challenges</h2>
+
+                <h3>🎯 Challenge 1: Understanding the Code</h3>
+                <div class="concept">
+                    <p>Answer these questions to test your understanding:</p>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>Why doesn't EntityState have MonoBehaviour?</li>
+                        <li>What happens when you call <code>stateMachine.Initialize(idleState)</code>?</li>
+                        <li>How does EntityState's Update() get called every frame without MonoBehaviour?</li>
+                        <li>What does the "virtual" keyword do?</li>
+                        <li>What's the difference between Awake() and Start() in Unity?</li>
+                    </ol>
+                </div>
+
+                <h3 style="margin-top: 30px;">🎯 Challenge 2: Create a Second State</h3>
+                <div class="concept">
+                    <p>Try creating a second state called "MoveState" (don't worry about movement yet, just testing the
+                        state machine):</p>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>In Player.cs, create a <code>moveState</code> variable</li>
+                        <li>In Awake(), create a new EntityState called "Move State"</li>
+                        <li>In Update(), add input detection to switch states:
+                            <pre
+                                style="background: #1e1e1e; color: #4caf50; padding: 15px; border-radius: 8px; margin-top: 10px;"><code>if (Input.GetKeyDown(KeyCode.Space))
+{
+    stateMachine.ChangeState(moveState);
+}</code></pre>
+                        </li>
+                        <li>Run the game and press Space - watch the console!</li>
+                    </ol>
+                </div>
+
+                <h3 style="margin-top: 30px;">✅ Expected Result:</h3>
+                <div style="background: white; padding: 20px; border-radius: 8px; border: 2px solid #4caf50;">
+                    <p>When you press Space, you should see:</p>
+                    <pre
+                        style="background: #1e1e1e; color: #4caf50; padding: 15px; border-radius: 8px; margin-top: 10px;"><code>I exit Idle State
+I enter Move State
+I run update of Move State
+I run update of Move State
+...</code></pre>
+                </div>
+
+                <div class="tip" style="margin-top: 20px;">
+                    <strong>🎓 Bonus Learning:</strong> Try adding a third state and switching between all three. See
+                    how clean the transitions are? That's the power of the State Machine!
+                </div>
+            </div>
+
+            <!-- Section 10: Troubleshooting -->
+            <div class="topic">
+                <h2>🔹 Common Issues & Solutions</h2>
+
+                <table>
+                    <tr>
+                        <th>Problem</th>
+                        <th>Solution</th>
+                    </tr>
+                    <tr>
+                        <td>NullReferenceException on stateMachine</td>
+                        <td>Make sure you're creating <code>new StateMachine()</code> in Awake()</td>
+                    </tr>
+                    <tr>
+                        <td>NullReferenceException on CurrentState</td>
+                        <td>Make sure you're calling <code>Initialize()</code> in Start()</td>
+                    </tr>
+                    <tr>
+                        <td>Debug.Log not showing</td>
+                        <td>Check that Console window is open (Window → General → Console)</td>
+                    </tr>
+                    <tr>
+                        <td>Update() spam in console</td>
+                        <td>Normal! Update runs every frame (60+ times per second)</td>
+                    </tr>
+                    <tr>
+                        <td>Can't find StateMachine class</td>
+                        <td>Make sure all three scripts are saved and compiled without errors</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Navigation -->
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #667eea; text-align: center;">
+                <h3 style="color: #667eea; margin-bottom: 20px;">🎮 State Machine Foundation Complete!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You now have a working State Machine system in Unity
+                    6!</p>
+                <p style="margin-bottom: 25px;">In the next lesson, we'll create actual movement states and make the
+                    character move.</p>
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson1.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        ← Lesson 1: FSM Theory
+                    </a>
+                    <a href="lesson3.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Next: Movement States →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity RPG Game Course - The Ultimate Guide to Creating an RPG Game in Unity 6</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #667eea;">Module 3: Advanced RPG Development 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>
