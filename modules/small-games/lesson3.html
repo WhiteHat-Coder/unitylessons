@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Build a complete 2D Balloon Popper Android game in Unity from start to finish. Learn sprites, Rigidbody2D, colliders, tap/click input, audio, TextMeshPro scoring, and scene reloading.">
+    <meta name="keywords"
+        content="Unity 2D game, balloon popper, Android game, OnMouseDown, AudioSource, TextMeshPro, SceneManager, tap input, mobile game development">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#26a69a">
+
+    <title>Project 3: Balloon Popper - 2D Android Game | Small Games Module</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🎈 Build a Balloon Popper 2D Android Game</h1>
+            <p>Create a complete tap-to-pop mobile game from start to finish in Unity</p>
+        </header>
+
+        <div class="content">
+
+            <!-- Course Overview -->
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 Project 3: Balloon Popper</h4>
+                <p style="color: rgba(255,255,255,0.9);">In this project you'll build a fun little balloon popper game.
+                    A balloon floats up the screen and you tap (or click) to pop it — each pop plays a sound, bumps your
+                    score, and sends the balloon back down to a new random spot. Miss a balloon and it escapes off the
+                    top, resetting the level!</p>
+            </div>
+
+            <!-- Section 1: What You'll Build -->
+            <div class="topic">
+                <h2>🔹 What You'll Build</h2>
+
+                <div class="concept">
+                    <h3>✅ The Finished Game:</h3>
+                    <p>A 2D tap game where a <strong>balloon</strong> drifts upward. Tapping it plays a
+                        <strong>pop sound</strong>, increases the <strong>score</strong>, and repositions the balloon at
+                        a random spot below the screen to float up again. If the balloon escapes off the top, the
+                        <strong>level restarts</strong>.
+                    </p>
+                </div>
+
+                <h3>🎯 Concepts You'll Learn:</h3>
+                <ul>
+                    <li><strong>Sprites</strong> - Importing and sizing 2D art</li>
+                    <li><strong>Rigidbody 2D</strong> - Zero-gravity upward drift</li>
+                    <li><strong>Circle Collider 2D</strong> - Making the balloon tappable</li>
+                    <li><strong>Tap/Click Input</strong> - The <code>OnMouseDown</code> callback</li>
+                    <li><strong>Audio</strong> - Playing a sound with <code>AudioSource</code></li>
+                    <li><strong>Random Repositioning</strong> - <code>Random.Range</code> respawn</li>
+                    <li><strong>UI Scoring</strong> - TextMeshPro score display</li>
+                    <li><strong>Scene Reloading</strong> - <code>SceneManager</code> restart</li>
+                </ul>
+
+                <div class="tip">
+                    <strong>💡 Works Everywhere:</strong> We build it for Android, but <code>OnMouseDown</code> handles
+                    both mouse clicks and touch taps — so the same game runs on desktop and mobile alike.
+                </div>
+            </div>
+
+            <!-- Section 2: Project Setup -->
+            <div class="topic">
+                <h2>🔹 Step 1: Project Setup</h2>
+
+                <div class="concept">
+                    <h3>🚀 New 2D Project:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Open an empty <strong>2D</strong> Unity project.</li>
+                        <li>In the <strong>Scenes</strong> folder, rename the scene to <strong>Game</strong> (important
+                            —
+                            we reload it by name later).</li>
+                        <li>Create <strong>Sprites</strong>, <strong>Audio</strong>, and <strong>Scripts</strong>
+                            folders. Import a <strong>balloon</strong> sprite and a <strong>pop</strong> sound (free
+                            assets are available online).</li>
+                    </ol>
+                </div>
+
+                <h3>⚙️ Platform &amp; Resolution:</h3>
+                <ul>
+                    <li>Go to <strong>File → Build Settings → Android → Switch Platform</strong> (optional — the game
+                        also runs on Windows/Mac/Linux).</li>
+                    <li>In the Game view, set the aspect ratio to <strong>16:9 Portrait</strong>.</li>
+                </ul>
+
+                <h3 style="margin-top: 30px;">🎨 Camera Background:</h3>
+                <ul>
+                    <li>Select the <strong>Main Camera</strong> → <strong>Clear Flags: Solid Color</strong>, and set the
+                        <strong>Background</strong> to a <strong>sky blue</strong> so it looks like the sky.
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Section 3: The Balloon -->
+            <div class="topic">
+                <h2>🔹 Step 2: Set Up the Balloon</h2>
+
+                <div class="concept">
+                    <h3>🎈 Import &amp; Size:</h3>
+                    <p>Drag the balloon sprite into the scene and rename it <strong>Balloon</strong>. Select the sprite
+                        in the Sprites folder, set <strong>Pixels Per Unit</strong> to <strong>500</strong>,
+                        <strong>Max Size</strong> to <strong>256</strong>, and click <strong>Apply</strong> so it's a
+                        good size for the game.
+                    </p>
+                </div>
+
+                <h3>⚙️ Add Components:</h3>
+                <ol style="margin-left: 20px;">
+                    <li><strong>Add Component → Physics 2D → Rigidbody 2D</strong>. Set <strong>Gravity Scale</strong>
+                        to
+                        <strong>0</strong> (the balloon drifts up, it doesn't fall).
+                    </li>
+                    <li><strong>Add Component → Physics 2D → Circle Collider 2D</strong>. Set the
+                        <strong>Radius</strong>
+                        to about <strong>0.3</strong> so taps register nicely on the balloon.
+                    </li>
+                    <li><strong>Add Component → Audio → Audio Source</strong>. Drag your pop sound into the
+                        <strong>Audio Clip</strong> field and <strong>uncheck Play On Awake</strong> (we only want it on
+                        pop).
+                    </li>
+                </ol>
+
+                <div class="tip">
+                    <strong>⚠️ Collider Required:</strong> Without a collider, taps/clicks can't hit the balloon —
+                    <code>OnMouseDown</code> relies on the collider to detect the pointer.
+                </div>
+            </div>
+
+            <!-- Section 4: Balloon Controller Script -->
+            <div class="topic">
+                <h2>🔹 Step 3: The Balloon Controller Script</h2>
+
+                <div class="concept">
+                    <h3>📝 Create the Script:</h3>
+                    <p>In <strong>Scripts</strong>: <strong>right-click → Create → C# Script</strong>, name it
+                        <strong>BalloonController</strong>, and drag it onto the Balloon. Double-click to open it.
+                    </p>
+                </div>
+
+                <h3>🎈 How It Works:</h3>
+                <p>In <code>FixedUpdate</code> the balloon drifts up. <code>OnMouseDown</code> handles a tap: play the
+                    pop sound, add to the score, and reset the balloon to a random spot below the screen. First, the
+                    movement + tap basics:</p>
+
+                <div class="example">
+                    <div class="example-header">BalloonController.cs — Movement &amp; Tap</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> BalloonController : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> upSpeed;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">int</span> score = <span class="number">0</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;AudioSource audioSource;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Awake()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Grab the AudioSource attached to this balloon</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;audioSource = GetComponent&lt;AudioSource&gt;();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> FixedUpdate()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Drift upward on the Y axis</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transform.Translate(<span class="number">0</span>, upSpeed, <span class="number">0</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Fires on a mouse click OR a touch tap</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> OnMouseDown()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;score++;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;audioSource.Play();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ResetPosition();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> ResetPosition()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Pick a random X and drop below the screen</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> randomX = Random.Range(<span class="number">-2.5f</span>, <span class="number">2.5f</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transform.position = <span class="keyword">new</span> Vector2(randomX, <span class="number">-7f</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Tune in the Inspector:</h3>
+                    <p>Select the Balloon and set <strong>Up Speed</strong> to a small value like <strong>0.05</strong>
+                        so it floats slowly enough to tap. Place the balloon at the bottom of the screen (X = 0).</p>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Why <code>Awake</code> + <code>GetComponent</code>?</strong> Caching the
+                    <code>AudioSource</code> once in <code>Awake</code> lets us call <code>audioSource.Play()</code> to
+                    play the attached pop clip whenever the balloon is tapped.
+                </div>
+            </div>
+
+            <!-- Section 5: Score Text UI -->
+            <div class="topic">
+                <h2>🔹 Step 4: Create the Score Text</h2>
+
+                <div class="concept">
+                    <h3>🖼️ Add TextMeshPro:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Right-click → UI → Text - TextMeshPro</strong> (import <strong>TMP
+                                Essentials</strong>
+                            if prompted). Rename it <strong>Score Text</strong>.</li>
+                        <li>Select the <strong>Canvas</strong>: Canvas Scaler <strong>Scale With Screen Size</strong>,
+                            Reference Resolution <strong>1080 × 1920</strong> (portrait!), Match <strong>0.5</strong>.
+                        </li>
+                        <li>Reset the Score Text position, set the text to <strong>0</strong>, center the alignment,
+                            raise the font size (~300), lower the alpha for a softer look, and anchor it near the top.
+                        </li>
+                    </ol>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Portrait Resolution:</strong> Because this is a portrait game, the reference resolution
+                    is
+                    <strong>1080 × 1920</strong> (width × height) — the reverse of a landscape game.
+                </div>
+            </div>
+
+            <!-- Section 6: Score + Restart -->
+            <div class="topic">
+                <h2>🔹 Step 5: Show the Score &amp; Restart the Level</h2>
+
+                <div class="concept">
+                    <h3>🎯 Two Final Pieces:</h3>
+                    <p>Now we <strong>(1)</strong> update the on-screen score each time the balloon is popped, and
+                        <strong>(2)</strong> reload the scene if the balloon escapes off the top (Y &gt; 7).
+                    </p>
+                </div>
+
+                <p>Here's the complete <strong>BalloonController.cs</strong> with the TextMeshPro namespace, score
+                    display, and scene-reload logic:</p>
+
+                <div class="example">
+                    <div class="example-header">BalloonController.cs — Full Script</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<span class="keyword">using</span> UnityEngine.SceneManagement;<br>
+<span class="keyword">using</span> TMPro;<br>
+<br>
+<span class="keyword">public class</span> BalloonController : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> upSpeed;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">int</span> score = <span class="number">0</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> TextMeshProUGUI scoreText;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;AudioSource audioSource;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Awake()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;audioSource = GetComponent&lt;AudioSource&gt;();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Update()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Balloon escaped off the top — restart</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (transform.position.y &gt; <span class="number">7f</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SceneManager.LoadScene(<span class="string">"Game"</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> FixedUpdate()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transform.Translate(<span class="number">0</span>, upSpeed, <span class="number">0</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> OnMouseDown()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;score++;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// int must be converted to string for the UI</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;scoreText.text = score.ToString();<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;audioSource.Play();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;ResetPosition();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> ResetPosition()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> randomX = Random.Range(<span class="number">-2.5f</span>, <span class="number">2.5f</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transform.position = <span class="keyword">new</span> Vector2(randomX, <span class="number">-7f</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Wire It Up:</h3>
+                    <p>Select the Balloon and drag the <strong>Score Text</strong> object into the
+                        <strong>Score Text</strong> field. Press Play — the balloon floats up, tapping it pops it with
+                        sound, the score climbs, and letting it escape restarts the level.
+                    </p>
+                </div>
+
+                <div class="tip">
+                    <strong>⚠️ Scene Name Must Match:</strong> <code>SceneManager.LoadScene("Game")</code> only works if
+                    your scene is actually named <strong>Game</strong>. Rename it if needed, or use
+                    <code>GetActiveScene().buildIndex</code> to avoid hard-coding the name.
+                </div>
+            </div>
+
+            <!-- Section 7: Summary -->
+            <div class="topic">
+                <h2>🔹 Summary: What You Learned</h2>
+
+                <div class="key-points">
+                    <h4>📚 Key Takeaways:</h4>
+                    <ul>
+                        <li><strong>2D Setup</strong> - Portrait project with a sky-blue background</li>
+                        <li><strong>Sprites</strong> - Imported and sized the balloon</li>
+                        <li><strong>Rigidbody 2D</strong> - Zero-gravity upward drift</li>
+                        <li><strong>Collider</strong> - Circle Collider 2D to make the balloon tappable</li>
+                        <li><strong>Tap Input</strong> - <code>OnMouseDown</code> for mouse and touch</li>
+                        <li><strong>Audio</strong> - Cached <code>AudioSource</code> and <code>Play()</code></li>
+                        <li><strong>Respawn</strong> - Random X reposition with <code>Random.Range</code></li>
+                        <li><strong>Scoring</strong> - TextMeshPro UI updated on each pop</li>
+                        <li><strong>Restart</strong> - <code>SceneManager.LoadScene</code> when the balloon escapes</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background: #e0f2f1; padding: 25px; border-radius: 10px; margin: 25px 0; border: 3px solid #26a69a;">
+                    <h4 style="color: #00796b; margin-bottom: 15px; font-size: 1.2em;">🎉 Congratulations!</h4>
+                    <p>You've built a complete balloon popper game — movement, tapping, sound, scoring, respawning, and
+                        restarting all working together. Try adding multiple balloons for a bigger challenge!</p>
+                </div>
+            </div>
+
+            <!-- Homework Section -->
+            <div class="topic"
+                style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px;">
+                <h2 style="color: #26a69a;">📝 Homework &amp; Challenges</h2>
+
+                <h3>🤔 Reflection Questions:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Why do we set the balloon's Gravity Scale to 0?</li>
+                    <li>Why is a collider required for <code>OnMouseDown</code> to work?</li>
+                    <li>Why must the score be converted with <code>ToString()</code> before assigning it to the UI?</li>
+                </ol>
+
+                <h3 style="margin-top: 30px;">✏️ Extend the Game:</h3>
+                <div class="concept">
+                    <ul>
+                        <li>Add <strong>multiple balloons</strong> as prefabs for the complex version of the game.</li>
+                        <li>Add a <strong>timer</strong> and challenge the player to pop as many as possible.</li>
+                        <li>Vary each balloon's <strong>speed and color</strong> for variety.</li>
+                        <li>Save a <strong>high score</strong> with <code>PlayerPrefs</code>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #26a69a; text-align: center;">
+                <h3 style="color: #26a69a; margin-bottom: 20px;">🎮 Great Work!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You've completed your third small game project.</p>
+                <p style="margin-bottom: 25px;">Ready to dodge some blocks? Try the next project!</p>
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson2.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #78909c 0%, #546e7a 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        ← Previous: 3D Endless Dodging Game
+                    </a>
+                    <a href="lesson4.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Next: Block Dodge →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity Small Games Module - Build Complete Games From Start to Finish</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #26a69a;">Module 4: Small Games 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>
