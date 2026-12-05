@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Build a complete 3D Endless Dodging game in Unity from start to finish. Learn 3D objects, Rigidbody physics, player movement, spawning obstacles, scoring with TextMeshPro, and object cleanup.">
+    <meta name="keywords"
+        content="Unity 3D game, endless dodging game, Rigidbody, Instantiate, InvokeRepeating, TextMeshPro, SceneManager, spawn obstacles, game manager">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#26a69a">
+
+    <title>Project 2: 3D Endless Dodging Game | Small Games Module</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🪨 Build a 3D Endless Dodging Game</h1>
+            <p>Create a complete 3D dodging game from start to finish in Unity</p>
+        </header>
+
+        <div class="content">
+
+            <!-- Course Overview -->
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 Project 2: Endless Dodging Game</h4>
+                <p style="color: rgba(255,255,255,0.9);">In this project you'll build a cool 3D endless dodging game. A
+                    stream of stones rolls down a slanted plane from the top, and the player moves left and right to
+                    dodge them. Survive as long as you can while your score keeps climbing — get hit or fall off the
+                    edge and the game restarts!</p>
+            </div>
+
+            <!-- Section 1: What You'll Build -->
+            <div class="topic">
+                <h2>🔹 What You'll Build</h2>
+
+                <div class="concept">
+                    <h3>✅ The Finished Game:</h3>
+                    <p>A 3D game where a <strong>capsule player</strong> dodges <strong>stones</strong> that spawn at
+                        random positions and roll down a slanted ramp. The <strong>score</strong> increases over time,
+                        the scene <strong>restarts</strong> on a hit or a fall, and off-screen stones are
+                        <strong>destroyed</strong> automatically to keep the game running smoothly.
+                    </p>
+                </div>
+
+                <h3>🎯 Concepts You'll Learn:</h3>
+                <ul>
+                    <li><strong>3D Objects</strong> - Planes, capsules, and spheres</li>
+                    <li><strong>Materials</strong> - Coloring your primitives</li>
+                    <li><strong>Rigidbody Physics</strong> - Gravity and constraints</li>
+                    <li><strong>Player Movement</strong> - Keyboard input with <code>transform.Translate</code></li>
+                    <li><strong>Prefabs</strong> - Reusable spawnable objects</li>
+                    <li><strong>Spawning</strong> - <code>Instantiate</code> + <code>InvokeRepeating</code></li>
+                    <li><strong>Scene Reloading</strong> - <code>SceneManager</code> restart</li>
+                    <li><strong>UI Scoring</strong> - TextMeshPro score display</li>
+                    <li><strong>Object Cleanup</strong> - Destroying off-screen objects</li>
+                </ul>
+
+                <div class="tip">
+                    <strong>💡 Primitives Are Fine!</strong> We build everything with simple shapes (capsule, sphere,
+                    planes). You can later swap in any 3D models — a rabbit, an alien, real asteroids — and all the same
+                    principles apply.
+                </div>
+            </div>
+
+            <!-- Section 2: Project Setup & Scene -->
+            <div class="topic">
+                <h2>🔹 Step 1: Project Setup &amp; Scene</h2>
+
+                <div class="concept">
+                    <h3>🚀 New 3D Project:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Create a new <strong>3D</strong> Unity project (empty 3D template).</li>
+                        <li>In the <strong>Scenes</strong> folder, rename the scene to <strong>Game</strong> (optional).
+                        </li>
+                        <li>In <strong>Assets</strong>, create two folders: <strong>Materials</strong> and
+                            <strong>Scripts</strong>.
+                        </li>
+                        <li>In the Game view, set the aspect ratio to <strong>16:9</strong> (or 1920 × 1080).</li>
+                    </ol>
+                </div>
+
+                <h3>🎨 Camera Background:</h3>
+                <ul>
+                    <li>Select the <strong>Main Camera</strong>. Set <strong>Environment → Clear Flags /
+                            Background</strong>
+                        to <strong>Solid Color</strong>.</li>
+                    <li>Choose a <strong>dark blue</strong> background so the colored player and stones stand out.</li>
+                </ul>
+            </div>
+
+            <!-- Section 3: Ground Planes -->
+            <div class="topic">
+                <h2>🔹 Step 2: Build the Ground</h2>
+
+                <div class="concept">
+                    <h3>🟩 The Flat Ground:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Right-click → 3D Object → Plane</strong>. This is where the player stands.</li>
+                        <li>Rotate the Scene view (hold <strong>Alt + Left Mouse</strong>) so the blue <strong>Z
+                                axis</strong> points forward.</li>
+                        <li>Scale the plane down a little on the sides (e.g. <strong>X scale ≈ 0.8</strong>).</li>
+                    </ol>
+                </div>
+
+                <h3>⛰️ The Slanted Ramp:</h3>
+                <ol style="margin-left: 20px;">
+                    <li><strong>Duplicate</strong> the plane and move it forward.</li>
+                    <li>Set its <strong>X Rotation</strong> to about <strong>-30</strong> so it becomes a slanted ramp.
+                    </li>
+                    <li>Adjust its <strong>Z position</strong> (around <strong>4–5</strong>) and stretch the flat ground
+                        with <strong>Z scale ≈ 1.5</strong> so stones have room to roll down.</li>
+                </ol>
+
+                <div class="concept">
+                    <h3>🎨 Color the Ground:</h3>
+                    <p>In the <strong>Materials</strong> folder: <strong>right-click → Create → Material</strong>, name
+                        it
+                        <strong>Mat1</strong>. Press <strong>Ctrl/Cmd + D</strong> a few times to duplicate it into
+                        <strong>Mat2</strong>, <strong>Mat3</strong>, <strong>Mat4</strong>. Give <strong>Mat1</strong>
+                        a
+                        gray color and drag it onto both ground planes.
+                    </p>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Position the Camera:</strong> Move the Main Camera up (Y ≈ 3) so it looks down over the
+                    play area. You can rotate it slightly for a better angle.
+                </div>
+            </div>
+
+            <!-- Section 4: Player -->
+            <div class="topic">
+                <h2>🔹 Step 3: Add the Player</h2>
+
+                <div class="concept">
+                    <h3>🧍 Create the Capsule:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Right-click → 3D Object → Capsule</strong> and rename it to <strong>Player</strong>.
+                        </li>
+                        <li>Move it up onto the flat ground and back a bit, leaving room to dodge left and right.</li>
+                        <li>Give it <strong>Mat2</strong> a red color and drag it onto the player.</li>
+                    </ol>
+                </div>
+
+                <h3>⚙️ Add Physics:</h3>
+                <ul>
+                    <li><strong>Add Component → Physics → Rigidbody</strong>. Now the player has gravity and can fall
+                        off
+                        edges.</li>
+                    <li>Reset the position to <strong>0</strong> after testing so it sits on the ground.</li>
+                </ul>
+            </div>
+
+            <!-- Section 5: Stone Prefab -->
+            <div class="topic">
+                <h2>🔹 Step 4: Create the Stone (Obstacle)</h2>
+
+                <div class="concept">
+                    <h3>🪨 Build the Stone:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Right-click → 3D Object → Sphere</strong> and rename it to <strong>Stone</strong>.
+                        </li>
+                        <li>Set its <strong>Scale</strong> to about <strong>3, 3, 3</strong> — big enough to be a threat
+                            but leaving room to dodge.</li>
+                        <li>Give it <strong>Mat3</strong> a yellow color.</li>
+                        <li><strong>Add Component → Physics → Rigidbody</strong> so it falls with gravity.</li>
+                    </ol>
+                </div>
+
+                <h3>🏷️ Add a Tag:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Select the stone → <strong>Tag → Add Tag → +</strong>.</li>
+                    <li>Create a tag named <strong>Stone</strong> (capital <strong>S</strong>) and save.</li>
+                    <li>Assign it: select the stone → <strong>Tag → Stone</strong>.</li>
+                </ol>
+
+                <div class="concept">
+                    <h3>📦 Make It a Prefab:</h3>
+                    <p>Create a <strong>Prefabs</strong> folder and drag the <strong>Stone</strong> from the Hierarchy
+                        into it. It turns blue — now it's a <strong>reusable prefab</strong> we can spawn over and over
+                        with identical properties.</p>
+                </div>
+
+                <div class="tip">
+                    <strong>⚠️ Spelling Matters!</strong> The tag text (<code>Stone</code>) must exactly match the
+                    string
+                    you check for in code later, including capitalization.
+                </div>
+            </div>
+
+            <!-- Section 6: Player Controller Script -->
+            <div class="topic">
+                <h2>🔹 Step 5: The Player Controller Script</h2>
+
+                <div class="concept">
+                    <h3>📝 Create the Script:</h3>
+                    <p>In <strong>Scripts</strong>: <strong>right-click → Create → C# Script</strong>, name it
+                        <strong>Player</strong>, and drag it onto the player. Double-click to open it.
+                    </p>
+                </div>
+
+                <h3>🎮 Movement + Restart Logic:</h3>
+                <p>We read horizontal input, move the player on the X axis with <code>transform.Translate</code>, and
+                    restart the scene when the player hits a stone <em>or</em> falls off the edge.</p>
+
+                <div class="example">
+                    <div class="example-header">Player.cs — Full Script</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<span class="keyword">using</span> UnityEngine.SceneManagement;<br>
+<br>
+<span class="keyword">public class</span> Player : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> moveSpeed;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> xInput;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Update()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Read left/right arrow keys (-1 to 1)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;xInput = Input.GetAxis(<span class="string">"Horizontal"</span>);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Move on X only, frame-rate independent</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transform.Translate(xInput * moveSpeed * Time.deltaTime, <span class="number">0</span>, <span class="number">0</span>);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Restart if the player falls off the edge</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (transform.position.y &lt; <span class="number">-5f</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> OnCollisionEnter(Collision collision)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Restart the scene when hit by a stone</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (collision.gameObject.tag == <span class="string">"Stone"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Configure in the Inspector:</h3>
+                    <ul>
+                        <li>Select the player and set <strong>Move Speed</strong> to about <strong>5</strong>.</li>
+                        <li>On the Rigidbody, under <strong>Constraints</strong>, enable <strong>Freeze Rotation X, Y,
+                                Z</strong> so the player never tips over.</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Why <code>SceneManagement</code>?</strong> Reloading the current scene requires the
+                    <code>using UnityEngine.SceneManagement;</code> namespace. Using
+                    <code>GetActiveScene().buildIndex</code> reloads whatever scene is running — no hard-coded name
+                    needed.
+                </div>
+            </div>
+
+            <!-- Section 7: Game Manager & Spawning -->
+            <div class="topic">
+                <h2>🔹 Step 6: Spawn Stones with a Game Manager</h2>
+
+                <div class="concept">
+                    <h3>🎛️ Create the Game Manager:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Create an empty GameObject named <strong>Game Manager</strong>.</li>
+                        <li>Create a <strong>GameManager</strong> C# script and drag it onto the object.</li>
+                        <li>Create another empty GameObject named <strong>Spawn Point</strong> and position it above the
+                            ramp (copy the stone's position, then paste it onto the spawn point). Give it a visible icon
+                            so you can see it.</li>
+                    </ol>
+                </div>
+
+                <h3>🎲 Random Spawning:</h3>
+                <p>We spawn each stone at the spawn point's position but randomize its <strong>X</strong> between
+                    <code>-maxX</code> and <code>+maxX</code> (about <strong>2.7</strong>), so stones don't always fall
+                    in the same lane.
+                </p>
+
+                <div class="example">
+                    <div class="example-header">GameManager.cs — Spawning</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> GameManager : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> GameObject stone;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> maxX;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> Transform spawnPoint;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Start()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Spawn a stone every 1.5s, starting after 0.5s</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;InvokeRepeating(<span class="string">"SpawnStone"</span>, <span class="number">0.5f</span>, <span class="number">1.5f</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> SpawnStone()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Vector3 spawnPose = spawnPoint.position;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Randomize the X lane, keep Y and Z</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spawnPose.x = Random.Range(-maxX, maxX);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Instantiate(stone, spawnPose, Quaternion.identity);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Assign References:</h3>
+                    <ul>
+                        <li>Drag the <strong>Spawn Point</strong> into the <strong>Spawn Point</strong> field.</li>
+                        <li>Set <strong>Max X</strong> to <strong>2.7</strong>.</li>
+                        <li>Drag the <strong>Stone</strong> <em>from the Prefabs folder</em> into the
+                            <strong>Stone</strong>
+                            field (not the scene object!).
+                        </li>
+                        <li>Disable (or delete) the original Stone in the scene so only spawned stones appear.</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Tune the Difficulty:</strong> The third argument of <code>InvokeRepeating</code> is the
+                    repeat rate. Lower it (e.g. 1.0) for a harder game, raise it (e.g. 2.0) for an easier one.
+                </div>
+            </div>
+
+            <!-- Section 8: Score System -->
+            <div class="topic">
+                <h2>🔹 Step 7: Add a Score System</h2>
+
+                <div class="concept">
+                    <h3>🖼️ Create the Score Text:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Right-click → UI → Text - TextMeshPro</strong> (import <strong>TMP
+                                Essentials</strong>
+                            if prompted). Rename it <strong>Score Text</strong>.</li>
+                        <li>Select the <strong>Canvas</strong>: Render Mode <strong>Screen Space - Overlay</strong>,
+                            Canvas Scaler <strong>Scale With Screen Size</strong>, Reference Resolution
+                            <strong>1920 × 1080</strong>, Match <strong>0.5</strong>.
+                        </li>
+                        <li>Reset the Score Text position, set the text to <strong>0</strong>, center the alignment,
+                            increase the font size (~200), and anchor it to the <strong>top-center</strong>.</li>
+                    </ol>
+                </div>
+
+                <h3>🔢 The Score Code:</h3>
+                <p>Update <strong>GameManager.cs</strong> to track and display the score using TextMeshPro:</p>
+
+                <div class="example">
+                    <div class="example-header">GameManager.cs — With Score</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<span class="keyword">using</span> TMPro;<br>
+<br>
+<span class="keyword">public class</span> GameManager : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> GameObject stone;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> maxX;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> Transform spawnPoint;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> TextMeshProUGUI scoreText;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">int</span> score = <span class="number">0</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Start()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;InvokeRepeating(<span class="string">"SpawnStone"</span>, <span class="number">0.5f</span>, <span class="number">1.5f</span>);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Start scoring after 3s, then every 1.5s</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;InvokeRepeating(<span class="string">"UpdateScore"</span>, <span class="number">3f</span>, <span class="number">1.5f</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> SpawnStone()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Vector3 spawnPose = spawnPoint.position;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spawnPose.x = Random.Range(-maxX, maxX);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Instantiate(stone, spawnPose, Quaternion.identity);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> UpdateScore()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;score++;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// int must be converted to string for the UI</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;scoreText.text = score.ToString();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Wire It Up:</h3>
+                    <p>Select the Game Manager and drag the <strong>Score Text</strong> object into the
+                        <strong>Score Text</strong> field. Press Play — the score starts at 0 and ticks up as you
+                        survive.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Section 9: Destroy Off-Screen Stones -->
+            <div class="topic">
+                <h2>🔹 Step 8: Clean Up Off-Screen Stones</h2>
+
+                <div class="concept">
+                    <p>Stones that roll off-screen stay in memory forever and clutter the scene. We destroy them
+                        automatically when they leave the camera's view.</p>
+                </div>
+
+                <h3>📝 The Ball Script:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Create a C# script named <strong>Ball</strong>.</li>
+                    <li>Select the <strong>Stone</strong> prefab (in the Prefabs folder) and drag the
+                        <strong>Ball</strong>
+                        script onto it.
+                    </li>
+                </ol>
+
+                <div class="example">
+                    <div class="example-header">Ball.cs — Auto Destroy</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> Ball : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Called automatically when the object leaves the camera view</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> OnBecameInvisible()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Destroy(gameObject);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Built-In Magic:</strong> <code>OnBecameInvisible</code> is a built-in Unity callback that
+                    fires the moment a renderer is no longer seen by any camera — perfect for cleaning up obstacles that
+                    have rolled past the player.
+                </div>
+            </div>
+
+            <!-- Section 10: Summary -->
+            <div class="topic">
+                <h2>🔹 Summary: What You Learned</h2>
+
+                <div class="key-points">
+                    <h4>📚 Key Takeaways:</h4>
+                    <ul>
+                        <li><strong>3D Scene Setup</strong> - Planes, a slanted ramp, camera, and background</li>
+                        <li><strong>Materials</strong> - Colored primitives for player, stones, and ground</li>
+                        <li><strong>Rigidbody</strong> - Gravity plus frozen rotation constraints</li>
+                        <li><strong>Player Movement</strong> - <code>Input.GetAxis</code> +
+                            <code>transform.Translate</code> with <code>Time.deltaTime</code>
+                        </li>
+                        <li><strong>Prefabs</strong> - Reusable stone objects</li>
+                        <li><strong>Spawning</strong> - <code>Instantiate</code> at a random X via
+                            <code>InvokeRepeating</code>
+                        </li>
+                        <li><strong>Scene Restart</strong> - <code>SceneManager.LoadScene</code> on hit or fall</li>
+                        <li><strong>Scoring</strong> - TextMeshPro UI that scales with screen size</li>
+                        <li><strong>Cleanup</strong> - <code>OnBecameInvisible</code> destroys off-screen stones</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background: #e0f2f1; padding: 25px; border-radius: 10px; margin: 25px 0; border: 3px solid #26a69a;">
+                    <h4 style="color: #00796b; margin-bottom: 15px; font-size: 1.2em;">🎉 Congratulations!</h4>
+                    <p>You've built a complete 3D endless dodging game from scratch — spawning, movement, scoring,
+                        restarting, and cleanup all working together!</p>
+                </div>
+            </div>
+
+            <!-- Homework Section -->
+            <div class="topic"
+                style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px;">
+                <h2 style="color: #26a69a;">📝 Homework &amp; Challenges</h2>
+
+                <h3>🤔 Reflection Questions:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Why do we multiply movement by <code>Time.deltaTime</code> in <code>Update</code>?</li>
+                    <li>Why must the stone be dragged from the <strong>Prefabs</strong> folder, not the scene?</li>
+                    <li>What problem does <code>OnBecameInvisible</code> solve, and what would happen without it?</li>
+                </ol>
+
+                <h3 style="margin-top: 30px;">✏️ Extend the Game:</h3>
+                <div class="concept">
+                    <ul>
+                        <li>Add a <strong>main menu scene</strong> with the game title and a Play button.</li>
+                        <li>Swap the capsule and sphere for real <strong>3D models</strong> (a rabbit, an alien, real
+                            asteroids).</li>
+                        <li>Increase difficulty over time by gradually lowering the spawn interval.</li>
+                        <li>Add a <strong>high score</strong> saved with <code>PlayerPrefs</code>.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #26a69a; text-align: center;">
+                <h3 style="color: #26a69a; margin-bottom: 20px;">🎮 Great Work!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You've completed your second small game project.</p>
+                <p style="margin-bottom: 25px;">Ready to pop some balloons? Try the next project!</p>
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson1.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #78909c 0%, #546e7a 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        ← Previous: Carrot Collector
+                    </a>
+                    <a href="lesson3.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Next: Balloon Popper →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity Small Games Module - Build Complete Games From Start to Finish</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #26a69a;">Module 4: Small Games 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

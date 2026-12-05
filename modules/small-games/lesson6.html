@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Build a complete 3D Coin Collector ball game in Unity from start to finish. Learn 3D objects, Rigidbody force movement, camera follow, rotating coins, triggers, scoring, a win condition, and scene reloading.">
+    <meta name="keywords"
+        content="Unity 3D game, coin collector, ball game, Rigidbody AddForce, camera follow LookAt, OnTriggerEnter, prefab, TextMeshPro, win condition, SceneManager">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#26a69a">
+
+    <title>Project 6: Coin Collector - 3D Ball Game | Small Games Module</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🪙 Build a Coin Collector 3D Ball Game</h1>
+            <p>Roll a ball, collect coins, and win — a complete 3D game from start to finish</p>
+        </header>
+
+        <div class="content">
+
+            <!-- Course Overview -->
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 Project 6: Coin Collector</h4>
+                <p style="color: rgba(255,255,255,0.9);">In this project you'll build a cool 3D coin-collecting game.
+                    Roll a ball around a platform with the arrow keys, gather all the spinning coins to win, and try not
+                    to fall off the edge — do so and the game restarts. A follow camera keeps the ball in view the whole
+                    time!</p>
+            </div>
+
+            <!-- Section 1: What You'll Build -->
+            <div class="topic">
+                <h2>🔹 What You'll Build</h2>
+
+                <div class="concept">
+                    <h3>✅ The Finished Game:</h3>
+                    <p>A 3D game where a <strong>ball</strong> rolls with physics to collect <strong>coins</strong>
+                        scattered on a platform. Each coin adds to your <strong>score</strong>; collect them all and a
+                        <strong>"You Win"</strong> message appears. Fall off the edge and the scene
+                        <strong>restarts</strong>. A <strong>follow camera</strong> always looks at the ball.
+                    </p>
+                </div>
+
+                <h3>🎯 Concepts You'll Learn:</h3>
+                <ul>
+                    <li><strong>3D Objects</strong> - Plane, sphere, and cylinders</li>
+                    <li><strong>Materials</strong> - Coloring and metallic look</li>
+                    <li><strong>Rigidbody Force</strong> - Rolling with <code>AddForce</code></li>
+                    <li><strong>Input Axes</strong> - <code>Input.GetAxis</code> for movement</li>
+                    <li><strong>Camera Follow</strong> - <code>transform.LookAt</code></li>
+                    <li><strong>Rotating Coins</strong> - <code>transform.Rotate</code></li>
+                    <li><strong>Triggers</strong> - <code>OnTriggerEnter</code> for collecting</li>
+                    <li><strong>Scoring &amp; Win</strong> - Count coins and show a win text</li>
+                    <li><strong>Scene Reload</strong> - Restart on falling off</li>
+                </ul>
+
+                <div class="tip">
+                    <strong>💡 One Ball, Many Concepts:</strong> This simple game covers physics movement, a follow
+                    camera, prefabs, triggers, scoring, and a win condition — a great all-rounder.
+                </div>
+            </div>
+
+            <!-- Section 2: Project Setup -->
+            <div class="topic">
+                <h2>🔹 Step 1: Project Setup</h2>
+
+                <div class="concept">
+                    <h3>🚀 New 3D Project:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Create a new empty <strong>3D</strong> Unity project.</li>
+                        <li>Set the Game view aspect ratio to <strong>1920 × 1080 (Full HD)</strong>.</li>
+                        <li>Save the scene in a <strong>Scenes</strong> folder and name it <strong>Game</strong>.</li>
+                        <li>Create <strong>Scripts</strong> and <strong>Materials</strong> folders.</li>
+                        <li>Select the <strong>Main Camera</strong> → <strong>Clear Flags: Solid Color</strong>, and
+                            pick
+                            a light background color.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Section 3: Ground & Ball -->
+            <div class="topic">
+                <h2>🔹 Step 2: Create the Ground &amp; Ball</h2>
+
+                <div class="concept">
+                    <h3>🟨 The Ground:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Right-click → 3D Object → Plane</strong>, rename it <strong>Ground</strong>.</li>
+                        <li>Create <strong>Mat1</strong> (yellow) in the Materials folder (duplicate with
+                            <strong>Ctrl/Cmd + D</strong> to make Mat2, Mat3) and drag it onto the ground.
+                        </li>
+                        <li>Scale the ground up: <strong>X scale = 5</strong>, <strong>Z scale = 5</strong> for a bigger
+                            play area.</li>
+                    </ol>
+                </div>
+
+                <h3>⚽ The Ball:</h3>
+                <ol style="margin-left: 20px;">
+                    <li><strong>Right-click → 3D Object → Sphere</strong>, rename it <strong>Ball</strong>, give it
+                        <strong>Mat2</strong> (red), and scale it to about <strong>2, 2, 2</strong>.
+                    </li>
+                    <li>Assign the built-in <strong>Player</strong> tag (optional).</li>
+                    <li><strong>Add Component → Physics → Rigidbody</strong> so the ball joins the physics engine.</li>
+                </ol>
+
+                <div class="tip">
+                    <strong>💡 Scene Orientation:</strong> Rotate the Scene view (hold <strong>Alt + Left
+                        Mouse</strong>)
+                    so the blue <strong>Z axis</strong> points forward, matching where the camera looks.
+                </div>
+            </div>
+
+            <!-- Section 4: Player Controller -->
+            <div class="topic">
+                <h2>🔹 Step 3: The Player Controller Script</h2>
+
+                <div class="concept">
+                    <h3>📝 Create the Script:</h3>
+                    <p>Create a <strong>PlayerController</strong> script and drag it onto the ball. We read the
+                        horizontal/vertical input and roll the ball with <code>AddForce</code> in
+                        <code>FixedUpdate</code> (best for physics). We also restart if the ball falls off.
+                    </p>
+                </div>
+
+                <div class="example">
+                    <div class="example-header">PlayerController.cs — Movement &amp; Fall Restart</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<span class="keyword">using</span> UnityEngine.SceneManagement;<br>
+<br>
+<span class="keyword">public class</span> PlayerController : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> speed;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Rigidbody rb;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> xInput;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> yInput;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Awake()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rb = GetComponent&lt;Rigidbody&gt;();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Update()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Restart if the ball falls off the platform</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (transform.position.y &lt; <span class="number">-5</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SceneManager.LoadScene(<span class="string">"Game"</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> FixedUpdate()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Arrow keys / WASD input</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;xInput = Input.GetAxis(<span class="string">"Horizontal"</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;yInput = Input.GetAxis(<span class="string">"Vertical"</span>);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Roll on X (left/right) and Z (forward/back)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rb.AddForce(xInput * speed, <span class="number">0</span>, yInput * speed);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Tune in the Inspector:</h3>
+                    <p>Set <strong>Speed</strong> to about <strong>10</strong>. On the Rigidbody, add a little
+                        <strong>Drag</strong> so the ball doesn't slide forever, giving it a nicer feel.
+                    </p>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Why <code>FixedUpdate</code>?</strong> Physics calls like <code>AddForce</code> belong in
+                    <code>FixedUpdate</code>, which runs on a fixed timestep for smooth, consistent physics.
+                </div>
+            </div>
+
+            <!-- Section 5: Camera Follow -->
+            <div class="topic">
+                <h2>🔹 Step 4: Make the Camera Follow the Ball</h2>
+
+                <div class="concept">
+                    <p>Position the Main Camera up and back for a nice view. Then a tiny script keeps it pointed at the
+                        ball as it rolls around.</p>
+                </div>
+
+                <h3>📝 Create the Script:</h3>
+                <p>Create a <strong>CameraController</strong> script and attach it to the Main Camera:</p>
+
+                <div class="example">
+                    <div class="example-header">CameraController.cs — Look At Target</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> CameraController : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> Transform target;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> FixedUpdate()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Always rotate to face the ball</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transform.LookAt(target);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Assign the Target:</h3>
+                    <p>Select the Main Camera and drag the <strong>Ball</strong> into the <strong>Target</strong> field.
+                        Press Play — the camera now follows the ball wherever it rolls.</p>
+                </div>
+            </div>
+
+            <!-- Section 6: Coins -->
+            <div class="topic">
+                <h2>🔹 Step 5: Create the Coins</h2>
+
+                <div class="concept">
+                    <h3>🪙 Build a Coin:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Right-click → 3D Object → Cylinder</strong>, rename it <strong>Coin</strong>.</li>
+                        <li>Scale it flat like a coin: <strong>X = 3</strong>, small <strong>Y</strong>, <strong>Z =
+                                3</strong>, and set <strong>X rotation = 90</strong> so it stands upright.</li>
+                        <li>Give it <strong>Mat3</strong> a golden color and raise the <strong>Metallic</strong> slider
+                            for a shiny look.</li>
+                        <li>Add a <strong>Coin</strong> tag and assign it.</li>
+                        <li>On its <strong>Collider</strong>, enable <strong>Is Trigger</strong> so the ball passes
+                            through to collect it.</li>
+                    </ol>
+                </div>
+
+                <h3>🔄 Rotating Coin Script:</h3>
+                <p>Create a <strong>CoinScript</strong> and attach it so coins spin for visual appeal:</p>
+
+                <div class="example">
+                    <div class="example-header">CoinScript.cs — Spin</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> CoinScript : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> rotateSpeed;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> FixedUpdate()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Spin around the Z axis</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transform.Rotate(<span class="number">0</span>, <span class="number">0</span>, rotateSpeed);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>📦 Prefab &amp; Duplicate:</h3>
+                    <p>Create a <strong>Prefab</strong> folder and drag the <strong>Coin</strong> into it. Set
+                        <strong>Rotate Speed</strong> to about <strong>5</strong> (edit it on the prefab so all copies
+                        update). Then <strong>duplicate</strong> the coin about <strong>5</strong> times and spread them
+                        around the platform (keep them away from the edges to stay fair).
+                    </p>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Editing Prefabs:</strong> Drag the script onto the coin in the <strong>Prefab</strong>
+                    folder (not just the scene) so every duplicated coin gets the change automatically.
+                </div>
+            </div>
+
+            <!-- Section 7: Win Text UI -->
+            <div class="topic">
+                <h2>🔹 Step 6: Create the "You Win" Text</h2>
+
+                <div class="concept">
+                    <h3>🏆 Add TextMeshPro:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Right-click → UI → Text - TextMeshPro</strong> (import TMP Essentials). Rename it
+                            <strong>Win Text</strong>.
+                        </li>
+                        <li>On the <strong>Canvas</strong>: Scale With Screen Size, Reference Resolution
+                            <strong>1920 × 1080</strong>, Match <strong>0.5</strong>.
+                        </li>
+                        <li>Set the text to <strong>YOU WIN</strong>, center it, raise the font size (~150), make it
+                            bold, give it a color, and optionally add an <strong>outline</strong> for style.</li>
+                        <li><strong>Disable</strong> the Win Text by default — it only shows when you win.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Section 8: Collecting, Score & Win -->
+            <div class="topic">
+                <h2>🔹 Step 7: Collect Coins, Score &amp; Win</h2>
+
+                <div class="concept">
+                    <h3>🎯 The Logic:</h3>
+                    <p>When the ball triggers a coin, we deactivate the coin, increase the score, and — once the score
+                        reaches the number of coins — show the win text. Add this to the
+                        <strong>PlayerController</strong>:
+                    </p>
+                </div>
+
+                <div class="example">
+                    <div class="example-header">PlayerController.cs — Collect &amp; Win (add to the class)</div>
+                    <code>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public int</span> winScore;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> GameObject winText;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">int</span> score = <span class="number">0</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> OnTriggerEnter(Collider other)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Did we roll into a coin?</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (other.gameObject.tag == <span class="string">"Coin"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;other.gameObject.SetActive(<span class="keyword">false</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;score++;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Collected them all — win!</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (score &gt;= winScore)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;winText.SetActive(<span class="keyword">true</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Wire It Up:</h3>
+                    <ul>
+                        <li>Select the ball and set <strong>Win Score</strong> to the number of coins (e.g.
+                            <strong>5</strong>).
+                        </li>
+                        <li>Drag the <strong>Win Text</strong> object into the <strong>Win Text</strong> field.</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <strong>⚠️ Add More Coins?</strong> Every time you add a coin, bump up <strong>Win Score</strong> to
+                    match so the win only triggers after all coins are collected.
+                </div>
+            </div>
+
+            <!-- Section 9: Summary -->
+            <div class="topic">
+                <h2>🔹 Summary: What You Learned</h2>
+
+                <div class="key-points">
+                    <h4>📚 Key Takeaways:</h4>
+                    <ul>
+                        <li><strong>3D Scene</strong> - Plane ground, sphere ball, and cylinder coins</li>
+                        <li><strong>Materials</strong> - Colors plus a metallic golden coin</li>
+                        <li><strong>Rigidbody Force</strong> - Rolling the ball with <code>AddForce</code></li>
+                        <li><strong>Input</strong> - <code>Input.GetAxis</code> for horizontal/vertical</li>
+                        <li><strong>Camera Follow</strong> - <code>transform.LookAt</code> the ball</li>
+                        <li><strong>Rotating Coins</strong> - <code>transform.Rotate</code> for spin</li>
+                        <li><strong>Triggers</strong> - <code>OnTriggerEnter</code> collects coins</li>
+                        <li><strong>Scoring &amp; Win</strong> - Count coins, show win text at the target</li>
+                        <li><strong>Scene Reload</strong> - Restart when the ball falls off</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background: #e0f2f1; padding: 25px; border-radius: 10px; margin: 25px 0; border: 3px solid #26a69a;">
+                    <h4 style="color: #00796b; margin-bottom: 15px; font-size: 1.2em;">🎉 Congratulations!</h4>
+                    <p>You've built a complete 3D coin-collector game — rolling physics, a follow camera, spinning
+                        coins, scoring, and a win condition all working together. Try making it harder with smaller or
+                        edge-placed coins!</p>
+                </div>
+            </div>
+
+            <!-- Homework Section -->
+            <div class="topic"
+                style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px;">
+                <h2 style="color: #26a69a;">📝 Homework &amp; Challenges</h2>
+
+                <h3>🤔 Reflection Questions:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Why do we move the ball in <code>FixedUpdate</code> instead of <code>Update</code>?</li>
+                    <li>Why does the coin need <strong>Is Trigger</strong> enabled for <code>OnTriggerEnter</code>?</li>
+                    <li>Why must you update <strong>Win Score</strong> when adding more coins?</li>
+                </ol>
+
+                <h3 style="margin-top: 30px;">✏️ Extend the Game:</h3>
+                <div class="concept">
+                    <ul>
+                        <li>Show a <strong>live score counter</strong> with a TextMeshPro UI element.</li>
+                        <li>Add <strong>more coins</strong> and a bigger, multi-level platform.</li>
+                        <li>Make coins <strong>smaller</strong> or place them near edges for a harder challenge.</li>
+                        <li>Add a <strong>collect sound</strong> and a coin pickup particle effect.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #26a69a; text-align: center;">
+                <h3 style="color: #26a69a; margin-bottom: 20px;">🎮 Great Work!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You've completed your sixth small game project.</p>
+                <p style="margin-bottom: 25px;">Ready to roll a soccer ball across a level? Try the next project!</p>
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson5.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #78909c 0%, #546e7a 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        ← Previous: Cube Runner
+                    </a>
+                    <a href="lesson7.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Next: Soccer Ball Rollup →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity Small Games Module - Build Complete Games From Start to Finish</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #26a69a;">Module 4: Small Games 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

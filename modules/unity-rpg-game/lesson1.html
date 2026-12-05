@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="The Ultimate Guide to Creating an RPG Game in Unity 6 - Learn Finite State Machine architecture for complex character controllers">
+    <meta name="keywords"
+        content="Unity 6, RPG game, Finite State Machine, FSM, character controller, game development">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#667eea">
+
+    <title>Lesson 1: Understanding Finite State Machines | Unity RPG Course</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🎮 The Ultimate Guide to Creating an RPG Game in Unity 6</h1>
+            <p>Master complex character controllers with Finite State Machine architecture</p>
+        </header>
+
+        <div class="content">
+
+            <!-- Course Overview -->
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 Lesson 1: Understanding Finite State Machines</h4>
+                <p style="color: rgba(255,255,255,0.9);">Learn the foundational architecture that will power your RPG
+                    character's complex movements and skills. This lesson explains why we use Finite State Machines and
+                    how they make game development scalable and maintainable.</p>
+            </div>
+
+            <!-- Section 1: Course Introduction -->
+            <div class="topic">
+                <h2>🔹 Welcome to the RPG Game Development Course</h2>
+
+                <div class="concept">
+                    <h3>✅ What You'll Build:</h3>
+                    <p>In this course, we're going to create a <strong>complex character controller</strong> with a
+                        complete set of movements and skills for an RPG game in Unity 6.</p>
+                </div>
+
+                <h3>🎯 Key Features You'll Implement:</h3>
+                <ul>
+                    <li><strong>Complex Character Movement</strong> - Walk, run, jump, dash, and more</li>
+                    <li><strong>Combat Skills</strong> - Multiple attack types and abilities</li>
+                    <li><strong>Professional Architecture</strong> - Using Finite State Machine pattern</li>
+                    <li><strong>Scalable System</strong> - Easy to add new moves and abilities</li>
+                    <li><strong>Clean Code</strong> - Maintainable and debuggable</li>
+                </ul>
+
+                <div class="tip">
+                    <strong>💡 Why This Approach?</strong> We're using a Finite State Machine (FSM) because it's the
+                    industry-standard approach for complex character controllers. It keeps your code organized, prevents
+                    conflicts between actions, and makes it easy to scale your game.
+                </div>
+            </div>
+
+            <!-- Section 2: What is a Finite State Machine? -->
+            <div class="topic">
+                <h2>🔹 What is a Finite State Machine?</h2>
+
+                <div class="concept">
+                    <h3>📚 Simple Definition:</h3>
+                    <p>A <strong>State Machine</strong> is a simple way to organize an object's behavior by breaking it
+                        into different <em>states</em>, and defining how we can move from one state to another.</p>
+                    <p
+                        style="margin-top: 15px; padding: 20px; background: #f0f4ff; border-left: 4px solid #667eea; border-radius: 5px;">
+                        <strong>Think of it like this:</strong> "When I am in <em>this state</em>, I behave in a certain
+                        way, but if <em>this particular thing</em> happens, I'll switch over to a different state with
+                        its own behavior."
+                    </p>
+                </div>
+
+                <h3>🔑 Core Principles:</h3>
+                <ul>
+                    <li><strong>One State at a Time</strong> - Only one state can be active at any moment</li>
+                    <li><strong>Unique Behavior</strong> - Each state has its own specific behavior</li>
+                    <li><strong>Clear Transitions</strong> - Strict rules determine when to switch states</li>
+                    <li><strong>Organized Code</strong> - Each state is isolated and independent</li>
+                </ul>
+            </div>
+
+            <!-- Section 3: Real-Life Example - TV -->
+            <div class="topic">
+                <h2>🔹 Real-Life Example #1: Television</h2>
+
+                <div class="concept">
+                    <h3>📺 A TV Has Two States:</h3>
+                </div>
+
+                <table style="margin: 20px 0;">
+                    <tr>
+                        <th>State</th>
+                        <th>Behavior</th>
+                        <th>Transition</th>
+                    </tr>
+                    <tr>
+                        <td><strong>🔴 Turned Off</strong></td>
+                        <td>
+                            • Wait for input<br>
+                            • Reduce energy consumption<br>
+                            • Display nothing
+                        </td>
+                        <td>When remote button pressed → Turn On</td>
+                    </tr>
+                    <tr>
+                        <td><strong>🟢 Turned On</strong></td>
+                        <td>
+                            • Show movie/TV show<br>
+                            • Wait for input<br>
+                            • Consume full power
+                        </td>
+                        <td>When remote button pressed → Turn Off</td>
+                    </tr>
+                </table>
+
+                <div class="key-points">
+                    <h4>💡 Key Insight:</h4>
+                    <p>The TV can <strong>only be in one state</strong> at a time. It's either off or on, never both.
+                        Each state has specific behaviors, and you need a trigger (input) to switch between them.</p>
+                </div>
+            </div>
+
+            <!-- Section 4: Real-Life Example - Traffic Light -->
+            <div class="topic">
+                <h2>🔹 Real-Life Example #2: Traffic Light</h2>
+
+                <div class="concept">
+                    <h3>🚦 Traffic Light State Machine:</h3>
+                    <p>A traffic light is a perfect small-scale illustration of how state machines work. It has three
+                        states with clear transition rules.</p>
+                </div>
+
+                <div style="background: #f8f9fa; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                    <div
+                        style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 20px;">
+                        <!-- Green State -->
+                        <div
+                            style="text-align: center; padding: 20px; background: white; border-radius: 10px; border: 3px solid #4caf50; min-width: 200px;">
+                            <div style="font-size: 3em; margin-bottom: 10px;">🟢</div>
+                            <h4 style="color: #4caf50; margin-bottom: 10px;">GREEN STATE</h4>
+                            <p style="font-size: 0.9em; margin: 5px 0;"><strong>Behavior:</strong></p>
+                            <ul style="text-align: left; margin: 10px 0;">
+                                <li>Show green color</li>
+                                <li>Tell drivers to GO</li>
+                                <li>Wait 30 seconds</li>
+                            </ul>
+                            <p style="margin-top: 15px; padding: 10px; background: #e8f5e9; border-radius: 5px;">
+                                <strong>After 30s →</strong><br>Go to YELLOW
+                            </p>
+                        </div>
+
+                        <!-- Yellow State -->
+                        <div
+                            style="text-align: center; padding: 20px; background: white; border-radius: 10px; border: 3px solid #ff9800; min-width: 200px;">
+                            <div style="font-size: 3em; margin-bottom: 10px;">🟡</div>
+                            <h4 style="color: #ff9800; margin-bottom: 10px;">YELLOW STATE</h4>
+                            <p style="font-size: 0.9em; margin: 5px 0;"><strong>Behavior:</strong></p>
+                            <ul style="text-align: left; margin: 10px 0;">
+                                <li>Show yellow color</li>
+                                <li>Tell drivers to PREPARE</li>
+                                <li>Wait 5 seconds</li>
+                            </ul>
+                            <p style="margin-top: 15px; padding: 10px; background: #fff3e0; border-radius: 5px;">
+                                <strong>After 5s →</strong><br>Go to RED
+                            </p>
+                        </div>
+
+                        <!-- Red State -->
+                        <div
+                            style="text-align: center; padding: 20px; background: white; border-radius: 10px; border: 3px solid #f44336; min-width: 200px;">
+                            <div style="font-size: 3em; margin-bottom: 10px;">🔴</div>
+                            <h4 style="color: #f44336; margin-bottom: 10px;">RED STATE</h4>
+                            <p style="font-size: 0.9em; margin: 5px 0;"><strong>Behavior:</strong></p>
+                            <ul style="text-align: left; margin: 10px 0;">
+                                <li>Show red color</li>
+                                <li>Tell drivers to STOP</li>
+                                <li>Wait 60 seconds</li>
+                            </ul>
+                            <p style="margin-top: 15px; padding: 10px; background: #ffebee; border-radius: 5px;">
+                                <strong>After 60s →</strong><br>Go to GREEN
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="key-points">
+                    <h4>🎯 State Machine Rules:</h4>
+                    <ul>
+                        <li><strong>Only ONE state active</strong> - Light can't be green AND red simultaneously</li>
+                        <li><strong>Each state has unique behavior</strong> - Different color, different duration</li>
+                        <li><strong>Strict transition rules</strong> - Always Green → Yellow → Red → Green (repeats)
+                        </li>
+                        <li><strong>Timer-based transitions</strong> - Each state knows when to switch to the next</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 5: Game Example - Player State Machine -->
+            <div class="topic">
+                <h2>🔹 Game Example: Simple Player State Machine</h2>
+
+                <div class="concept">
+                    <h3>🎮 A Better Example for Game Development:</h3>
+                    <p>Let's look at a simple character state machine similar to what we'll build in this course.</p>
+                </div>
+
+                <div
+                    style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px; margin: 25px 0;">
+                    <h4 style="text-align: center; color: #667eea; margin-bottom: 30px; font-size: 1.4em;">Player
+                        Character States</h4>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                        <!-- Idle State -->
+                        <div style="background: white; padding: 20px; border-radius: 10px; border: 3px solid #667eea;">
+                            <h4 style="color: #667eea; margin-bottom: 15px;">🧍 IDLE STATE</h4>
+                            <p><strong>Behavior:</strong></p>
+                            <ul style="margin: 10px 0;">
+                                <li>Do nothing</li>
+                                <li>Play idle animation</li>
+                                <li>Wait for player input</li>
+                            </ul>
+                            <div
+                                style="margin-top: 15px; padding: 12px; background: #f0f4ff; border-radius: 8px; font-size: 0.9em;">
+                                <strong>Transitions:</strong><br>
+                                • Press JUMP → Jump State<br>
+                                • Press ATTACK → Attack State
+                            </div>
+                        </div>
+
+                        <!-- Jump State -->
+                        <div style="background: white; padding: 20px; border-radius: 10px; border: 3px solid #4caf50;">
+                            <h4 style="color: #4caf50; margin-bottom: 15px;">🦘 JUMP STATE</h4>
+                            <p><strong>Behavior:</strong></p>
+                            <ul style="margin: 10px 0;">
+                                <li>Apply upward force</li>
+                                <li>Play jump animation</li>
+                                <li>Ignore other inputs</li>
+                            </ul>
+                            <div
+                                style="margin-top: 15px; padding: 12px; background: #e8f5e9; border-radius: 8px; font-size: 0.9em;">
+                                <strong>Transitions:</strong><br>
+                                • Touch ground → Idle State<br>
+                                • (Attack input ignored!)
+                            </div>
+                        </div>
+
+                        <!-- Attack State -->
+                        <div style="background: white; padding: 20px; border-radius: 10px; border: 3px solid #f44336;">
+                            <h4 style="color: #f44336; margin-bottom: 15px;">⚔️ ATTACK STATE</h4>
+                            <p><strong>Behavior:</strong></p>
+                            <ul style="margin: 10px 0;">
+                                <li>Detect enemies</li>
+                                <li>Deal damage</li>
+                                <li>Play attack animation</li>
+                            </ul>
+                            <div
+                                style="margin-top: 15px; padding: 12px; background: #ffebee; border-radius: 8px; font-size: 0.9em;">
+                                <strong>Transitions:</strong><br>
+                                • Animation ends → Idle State<br>
+                                • (Jump input ignored!)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tip">
+                    <strong>🔒 Important Concept:</strong> When you're in the Attack State, pressing the jump button
+                    does NOTHING. Only the current state controls the player's behavior. This prevents conflicting
+                    actions like jumping while attacking!
+                </div>
+            </div>
+
+            <!-- Section 6: Why Use State Machines? -->
+            <div class="topic">
+                <h2>🔹 Why Should We Use Finite State Machines?</h2>
+
+                <h3>✅ Benefit #1: Prevents Conflicting Actions</h3>
+                <div class="concept">
+                    <p>At any moment, the object is in <strong>exactly one state</strong>. Only the current state
+                        controls the player's behavior. This helps you avoid conflicting actions:</p>
+                    <ul>
+                        <li>❌ Cannot attack and jump at the same time</li>
+                        <li>❌ Cannot interrupt your attack with another skill</li>
+                        <li>❌ Cannot interrupt jump with attack</li>
+                        <li>❌ Cannot interrupt dash with jump</li>
+                        <li>✅ Clean, predictable character behavior</li>
+                    </ul>
+                </div>
+
+                <h3 style="margin-top: 30px;">✅ Benefit #2: Each State Has Its Own Script</h3>
+                <div class="concept">
+                    <p>Each behavior has its own logic, so <strong>changes in one state do not break others</strong>.
+                    </p>
+
+                    <div class="code-example" style="margin: 20px 0;">
+                        <div class="code-header">Example: Attack State Script</div>
+                        <div class="code-content" style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                            <p><strong>Attack State Responsibilities:</strong></p>
+                            <ul>
+                                <li>✓ Detect enemies in range</li>
+                                <li>✓ Calculate and deal damage</li>
+                                <li>✓ Play attack animation</li>
+                                <li>✓ Return to idle when animation ends</li>
+                            </ul>
+                            <p
+                                style="margin-top: 15px; padding: 15px; background: white; border-left: 4px solid #667eea; border-radius: 5px;">
+                                <strong>You can add new features to Attack State:</strong><br>
+                                • Add pushback when attacking<br>
+                                • Add knockback on critical hits<br>
+                                • Add screen shake effect<br>
+                                <br>
+                                <em>All these changes stay in the Attack script - they won't affect Jump, Idle, or Dash
+                                    states!</em>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px;">✅ Benefit #3: Easier Debugging</h3>
+                <div class="concept">
+                    <p>If something breaks in a specific state, you only need to look at <strong>one script</strong>.
+                    </p>
+                    <div class="key-points" style="margin-top: 15px;">
+                        <h4>Example Problem:</h4>
+                        <p>Player attacks and suddenly teleports to another position on the map.</p>
+                        <h4 style="margin-top: 15px;">Solution with FSM:</h4>
+                        <p>→ Open the Attack State script<br>
+                            → Check the attack logic<br>
+                            → Find the bug<br>
+                            → Fix it</p>
+                        <p style="margin-top: 15px;"><strong>You DON'T need to:</strong></p>
+                        <ul>
+                            <li>Check other state scripts</li>
+                            <li>Worry about code interactions</li>
+                            <li>Debug the entire character controller</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px;">✅ Benefit #4: Seamlessly Add New States</h3>
+                <div class="concept">
+                    <p>You can add new abilities and movements without affecting existing code.</p>
+
+                    <div style="background: #f0f4ff; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">Example: Adding a Dash State</h4>
+                        <p><strong>Steps:</strong></p>
+                        <ol style="margin-left: 20px;">
+                            <li>Create new Dash State script</li>
+                            <li>Define dash behavior (move faster, invincibility)</li>
+                            <li>Add transition from Idle to Dash (on dash input)</li>
+                            <li>Add transition from Dash to Idle (when timer ends)</li>
+                        </ol>
+                        <div
+                            style="margin-top: 20px; padding: 15px; background: white; border-radius: 8px; border: 2px solid #4caf50;">
+                            <strong>✅ Result:</strong> New ability added without touching Attack, Jump, or Idle scripts!
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px;">✅ Benefit #5: Easy to Remove States</h3>
+                <div class="concept">
+                    <p>You can remove mechanics without breaking your system.</p>
+                    <div class="tip">
+                        <strong>Example:</strong> Want to remove jump mechanics? Just delete the Jump State. Attack and
+                        Idle states continue working perfectly because they're independent!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 7: Scalability -->
+            <div class="topic">
+                <h2>🔹 Infinite Scalability</h2>
+
+                <div class="concept">
+                    <h3>🚀 The Power of State Machines:</h3>
+                    <p>You can scale up the character as much as you want because each state is independent and
+                        self-contained.</p>
+                </div>
+
+                <div
+                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 15px; margin: 25px 0; color: white;">
+                    <h4 style="color: white; margin-bottom: 20px; text-align: center; font-size: 1.3em;">Your RPG
+                        Character Can Have:</h4>
+                    <div
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+                        <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                            <strong>Movement States:</strong>
+                            <ul style="margin-top: 10px;">
+                                <li>Idle</li>
+                                <li>Walk</li>
+                                <li>Run</li>
+                                <li>Jump</li>
+                                <li>Dash</li>
+                                <li>Crouch</li>
+                                <li>Slide</li>
+                            </ul>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                            <strong>Combat States:</strong>
+                            <ul style="margin-top: 10px;">
+                                <li>Light Attack</li>
+                                <li>Heavy Attack</li>
+                                <li>Special Skill 1</li>
+                                <li>Special Skill 2</li>
+                                <li>Block</li>
+                                <li>Parry</li>
+                                <li>Dodge Roll</li>
+                            </ul>
+                        </div>
+                        <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+                            <strong>Other States:</strong>
+                            <ul style="margin-top: 10px;">
+                                <li>Hurt/Damaged</li>
+                                <li>Stunned</li>
+                                <li>Climbing</li>
+                                <li>Swimming</li>
+                                <li>Using Item</li>
+                                <li>Interacting</li>
+                                <li>Dead</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <p
+                        style="margin-top: 25px; text-align: center; font-size: 1.1em; background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px;">
+                        <strong>Each state = One script with focused responsibility!</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Section 8: Summary -->
+            <div class="topic">
+                <h2>🔹 Summary: What You Learned</h2>
+
+                <div class="key-points">
+                    <h4>📚 Key Takeaways:</h4>
+                    <ul>
+                        <li><strong>State Machine = Organized Behavior</strong> - Break complex behavior into simple
+                            states</li>
+                        <li><strong>One Active State</strong> - Only one state controls the object at any time</li>
+                        <li><strong>Clear Transitions</strong> - Strict rules for moving between states</li>
+                        <li><strong>Independent Scripts</strong> - Each state has its own logic and script</li>
+                        <li><strong>No Conflicts</strong> - Cannot perform conflicting actions simultaneously</li>
+                        <li><strong>Easy Debugging</strong> - Problems isolated to specific state scripts</li>
+                        <li><strong>Scalable System</strong> - Add/remove states without breaking existing code</li>
+                        <li><strong>Professional Approach</strong> - Industry-standard architecture for game dev</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background: #f0f4ff; padding: 25px; border-radius: 10px; margin: 25px 0; border: 3px solid #667eea;">
+                    <h4 style="color: #667eea; margin-bottom: 15px; font-size: 1.2em;">🎯 What's Next?</h4>
+                    <p>In the upcoming lessons, we'll implement this State Machine system step by step. You'll build:
+                    </p>
+                    <ol style="margin-left: 20px; margin-top: 15px;">
+                        <li><strong>Base State Machine Structure</strong> - The foundation</li>
+                        <li><strong>Movement States</strong> - Idle, Move, Jump, Dash</li>
+                        <li><strong>Combat States</strong> - Attack, Special Skills</li>
+                        <li><strong>State Transitions</strong> - Smooth switching between states</li>
+                        <li><strong>Animation Integration</strong> - Connect states to animations</li>
+                        <li><strong>Input Handling</strong> - Responsive controls</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Section 9: Additional Resources -->
+            <div class="topic">
+                <h2>🔹 Additional Resources</h2>
+
+                <div class="tip">
+                    <strong>📊 State Machine Diagram Available!</strong><br>
+                    There's a complete state machine diagram that shows exactly what we'll be building in this course.
+                    The diagram includes all states, transitions, and behaviors we'll implement.
+                    Check the lecture resources for the link to view and download the diagram.
+                </div>
+
+                <div class="key-points" style="margin-top: 20px;">
+                    <h4>💡 If Something Isn't Clear:</h4>
+                    <p>Don't worry if some aspects seem unclear right now. We'll use this on practice in the upcoming
+                        lessons, and you'll definitely understand how it works when you build it yourself!</p>
+                    <p style="margin-top: 15px;"><strong>Remember:</strong> Theory makes more sense when you apply it in
+                        code. Let's get started!</p>
+                </div>
+            </div>
+
+            <!-- Practice Section -->
+            <div class="topic"
+                style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px;">
+                <h2 style="color: #667eea;">📝 Homework & Reflection</h2>
+
+                <h3>🤔 Reflection Questions:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Can you think of other real-life examples of state machines? (Hint: elevator, microwave, vending
+                        machine)</li>
+                    <li>What would happen if your character could be in multiple states at once? (e.g., jumping AND
+                        attacking simultaneously)</li>
+                    <li>How would you design a simple enemy character using 3-4 states?</li>
+                </ol>
+
+                <h3 style="margin-top: 30px;">✏️ Optional Exercise:</h3>
+                <div class="concept">
+                    <p>Draw a simple state machine diagram on paper for a character with these states:</p>
+                    <ul>
+                        <li>Idle</li>
+                        <li>Walk</li>
+                        <li>Attack</li>
+                        <li>Dead</li>
+                    </ul>
+                    <p style="margin-top: 15px;">Include arrows showing how to transition between states and label what
+                        triggers each transition (e.g., "player presses W key", "health reaches 0").</p>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #667eea; text-align: center;">
+                <h3 style="color: #667eea; margin-bottom: 20px;">🎮 Ready to Build?</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You now understand the theory behind Finite State
+                    Machines!</p>
+                <p style="margin-bottom: 25px;">In the next lesson, we'll start implementing the State Machine system in
+                    Unity 6.</p>
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <a href="../../index.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        ← Back to Course Overview
+                    </a>
+                    <a href="lesson2.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Next Lesson: Implementing FSM →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity RPG Game Course - The Ultimate Guide to Creating an RPG Game in Unity 6</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #667eea;">Module 3: Advanced RPG Development 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

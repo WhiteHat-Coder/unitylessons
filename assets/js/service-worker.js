@@ -10,6 +10,9 @@ const urlsToCache = [
     '/modules/unity-concepts/lesson1.html',
     '/modules/unity-concepts/lesson2.html',
     '/modules/csharp-programming/lesson1.html',
+    '/pages/puzzle-escape-game.html',
+    '/modules/puzzle-escape-game/lesson1.html',
+    '/modules/puzzle-escape-game/lesson2.html',
     '/assets/css/main.css',
     '/assets/css/lessons.css',
     '/assets/js/main.js'

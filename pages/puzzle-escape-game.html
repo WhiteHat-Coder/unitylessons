@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Module 5: Puzzle Escape Game - Build a 3D escape-room game in Unity with player interaction, raycasts, and interactive objects.">
+    <meta name="keywords"
+        content="Unity puzzle game, Unity escape room, player interaction, raycast, interactable objects, 3D game development">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#5c6bc0">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+    <link rel="manifest" href="../manifest.json">
+    <title>Module 5: Puzzle Escape Game | Unity 3D Tutorial</title>
+    <link rel="stylesheet" href="../assets/css/main.css">
+    <link rel="preload" href="../assets/js/main.js" as="script">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../index.html" class="back-btn"
+                style="display: inline-block; margin-bottom: 20px; color: #5c6bc0; text-decoration: none; font-size: 1.1em;">←
+                Back to Homepage</a>
+            <h1>🧩 Module 5: Puzzle Escape Game</h1>
+            <p>Build a 3D escape-room game with interactive puzzles</p>
+        </header>
+
+        <div class="content">
+            <div class="intro">
+                <h2>Welcome to Module 5!</h2>
+                <p>In this project-based module, you'll build a first-person puzzle escape game. You'll create a
+                    reusable interaction system so the player can look at objects, receive visual feedback, and
+                    interact with props such as radios, desks, doors, and puzzle clues.</p>
+                <p style="margin-top: 15px;"><strong>📊 Module Stats:</strong> 2 Lessons (more coming soon!) |
+                    Beginner to Intermediate</p>
+                <div class="tip" style="margin-top: 20px;">
+                    <strong>💡 Recommended Experience:</strong> Complete the Unity Concepts and C# Programming modules
+                    first. You should be comfortable creating GameObjects, attaching components, and writing simple
+                    MonoBehaviour scripts.
+                </div>
+            </div>
+
+            <section style="margin-top: 50px;">
+                <h2 style="text-align: center; color: #5c6bc0; margin-bottom: 30px; font-size: 2em;">🗺️ Game Details
+                </h2>
+                <div class="concept">
+                    <h3>🎮 Puzzle Object Script</h3>
+                    <p>These are the interactive objects and dialogue that will drive the escape-room story. Create
+                        separate Item assets for each object, then assign the appropriate subtitle text and audio clips
+                        as the interaction system grows.</p>
+                </div>
+
+                <div
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 25px;">
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">1. Radio — No Battery
+                        </summary>
+                        <p style="margin-top: 12px;">“A radio! This could be useful. Maybe I can get a signal and find
+                            out what's going on.”</p>
+                        <p>“Nothing? Ugh, of course. No batteries.”</p>
+                        <p>“Guess I'll have to find some.”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">2. Radio — With Battery
+                        </summary>
+                        <p style="margin-top: 12px;">“Alright, batteries in. Let's see if this thing actually works.”
+                        </p>
+                        <p style="color: #d32f2f; font-weight: bold;">“If you want to stay alive, you need to hurry!
+                            Get out of the house as fast as you can!”</p>
+                        <p>“What?! What the hell is going on?”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">3. Battery</summary>
+                        <p style="margin-top: 12px;">“A battery. Might come in handy.”</p>
+                        <p>“Could use this for something. Maybe that old radio?”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">4. Mug</summary>
+                        <p style="margin-top: 12px;">“A mug. Who does this belong to?”</p>
+                        <p>“Doesn't matter. I don't need it anyway.”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">5. Travel Mug</summary>
+                        <p style="margin-top: 12px;">“A travel mug. Looks like it's empty.”</p>
+                        <p>“I don't need to take this.”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">6. Locker Door</summary>
+                        <p style="margin-top: 12px;">“Let's see what's inside.”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">7. Paper — “I'm Not
+                            Crazy”</summary>
+                        <p style="margin-top: 12px;">“I am not crazy. What does that mean? I cannot understand it.”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">8. Mug Code — 910</summary>
+                        <p style="margin-top: 12px;">“Hmm. Just a regular mug.”</p>
+                        <p>“Wait, what's this? A number? <strong style="color: #d32f2f;">910</strong>. Could this
+                            mean something?”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">9. Bed — Possible Dead
+                            Body</summary>
+                        <p style="margin-top: 12px;">“Something feels off about this.”</p>
+                        <p>“I don't think I want to touch that. What if there's a dead body under there?”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">10. Generator — No Fuel
+                        </summary>
+                        <p style="margin-top: 12px;">“A generator. This could be useful.”</p>
+                        <p>“Of course. No fuel.”</p>
+                        <p>“Guess I'll have to find some.”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">11. Generator — With Fuel
+                        </summary>
+                        <p style="margin-top: 12px;">“Yes! It's working!”</p>
+                        <p>“Let's hope it stays that way.”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">12. Fuel Tank</summary>
+                        <p style="margin-top: 12px;">“A fuel tank. Feels like there's still some left. Might come in
+                            handy.”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">13. Statue — No Gem
+                        </summary>
+                        <p style="margin-top: 12px;">“A statue. Looks old.”</p>
+                        <p>“Wait, there's a small hole here.”</p>
+                        <p>“Wonder what fits in there.”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">14. Statue — With Red Gem
+                        </summary>
+                        <p style="margin-top: 12px;">“Alright, let's see if this does anything.”</p>
+                        <p>“Whoa! Something's moving!”</p>
+                        <p>“A hidden box. Now this is interesting.”</p>
+                    </details>
+
+                    <details
+                        style="background: #f5f7ff; border: 2px solid #c5cae9; border-radius: 10px; padding: 18px;">
+                        <summary style="cursor: pointer; color: #3949ab; font-weight: bold;">15. White Key</summary>
+                        <p style="margin-top: 12px;">“A key?”</p>
+                        <p>“Wonder what this unlocks.”</p>
+                    </details>
+                </div>
+            </section>
+
+            <section style="margin-top: 50px;">
+                <h2 style="text-align: center; color: #5c6bc0; margin-bottom: 40px; font-size: 2em;">📚 Choose Your
+                    Lesson</h2>
+
+                <div class="lecture-grid" style="margin-top: 40px;">
+                    <a href="../modules/puzzle-escape-game/lesson1.html" class="lecture-card" data-status="available">
+                        <h2 style="color: #5c6bc0; margin-bottom: 15px;">🎯 Lesson 1</h2>
+                        <h3 style="margin-bottom: 15px;">Player Interaction</h3>
+                        <p style="color: #555; margin-bottom: 15px;">Create a crosshair and hand cursor, then use a
+                            camera raycast to detect objects that contain an Interactable component. The player gets
+                            immediate visual feedback when an object is close enough to use.</p>
+                        <div class="topics">
+                            <strong>Lesson Highlights:</strong>
+                            <ul class="topics-list">
+                                <li>Canvas scaling for 1920 × 1080</li>
+                                <li>UI Manager singleton</li>
+                                <li>Physics raycasts</li>
+                                <li>Reusable Interactable component</li>
+                                <li>Interaction range and feedback</li>
+                            </ul>
+                        </div>
+                        <span class="btn">Start Lesson 1 →</span>
+                    </a>
+
+                    <a href="../modules/puzzle-escape-game/lesson2.html" class="lecture-card" data-status="available">
+                        <h2 style="color: #5c6bc0; margin-bottom: 15px;">🎯 Lesson 2</h2>
+                        <h3 style="margin-bottom: 15px;">Item Information & Object Viewing</h3>
+                        <p style="color: #555; margin-bottom: 15px;">Store each object's item data in a
+                            ScriptableObject, connect it to an Interactable object, and begin moving a grabbable
+                            object to a dedicated viewer in front of the camera.</p>
+                        <div class="topics">
+                            <strong>Lesson Highlights:</strong>
+                            <ul class="topics-list">
+                                <li>ScriptableObject item data</li>
+                                <li>Grabbable objects and voice clips</li>
+                                <li>Multiline subtitle text</li>
+                                <li>Mouse-click interaction</li>
+                                <li>Smooth object movement with a coroutine</li>
+                            </ul>
+                        </div>
+                        <span class="btn">Start Lesson 2 →</span>
+                    </a>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 Unity 3D Tutorial. Start Your Game Development Journey Today! 🎮</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #5c6bc0;">Built with ❤️ for aspiring game developers</span>
+            </p>
+        </footer>
+    </div>
+
+    <script src="../assets/js/main.js"></script>
+</body>
+
+</html>

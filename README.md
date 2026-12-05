@@ -183,6 +183,21 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for detailed instructions.
 - Day 5: Object-Oriented Programming (Classes, Inheritance)
 - Day 6: Advanced C# for Unity
 
+### Module 5: Puzzle Escape Game 🧩
+
+#### Lesson 1: Player Interaction ✅
+- Build a first-person 3D puzzle escape game foundation
+- Configure a responsive crosshair and hand cursor UI
+- Create a UI Manager for interaction feedback
+- Detect nearby objects with camera raycasts
+- Reuse an Interactable component across scene props
+
+#### Lesson 2: Item Information & Object Viewing ✅
+- Create item data with ScriptableObjects
+- Store grabbable state, audio clips, and multiline subtitles
+- Connect item data to Interactable scene objects
+- Move grabbable objects to a camera-mounted viewer with a coroutine
+
 ## 🛠️ Technologies Used
 
 - **HTML5** - Semantic markup
