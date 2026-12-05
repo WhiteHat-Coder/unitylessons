@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Build a complete 2D Carrot Collector Android game in Unity from start to finish. Learn sprites, physics, colliders, joystick input, collision detection, scoring, and mobile testing.">
+    <meta name="keywords"
+        content="Unity 2D game, Carrot Collector, Android game, joystick, Rigidbody2D, collider, collision detection, mobile game development">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#26a69a">
+
+    <title>Project 1: Carrot Collector - 2D Android Game | Small Games Module</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🐰 Build a Carrot Collector 2D Android Game</h1>
+            <p>Create a complete mobile game from start to finish in Unity</p>
+        </header>
+
+        <div class="content">
+
+            <!-- Course Overview -->
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 Project 1: Carrot Collector</h4>
+                <p style="color: rgba(255,255,255,0.9);">In this project you'll build a simple, cool little Android game
+                    from start to finish. You play as a rabbit, move around with an on-screen joystick, and collect
+                    carrots scattered across the level. Collect them all inside the boundaries and you win the game!
+                    This is perfect for beginners and a great way to brush up your Unity skills.</p>
+            </div>
+
+            <!-- Section 1: What You'll Build -->
+            <div class="topic">
+                <h2>🔹 What You'll Build</h2>
+
+                <div class="concept">
+                    <h3>✅ The Finished Game:</h3>
+                    <p>A 2D mobile game where a <strong>rabbit</strong> collects <strong>carrots</strong> using an
+                        on-screen <strong>joystick</strong>. The player is kept inside a boundary, the score increases
+                        as carrots are collected, and a <strong>"You Win"</strong> message appears once every carrot is
+                        collected.</p>
+                </div>
+
+                <h3>🎯 Concepts You'll Learn:</h3>
+                <ul>
+                    <li><strong>Sprites</strong> - Importing and configuring 2D art</li>
+                    <li><strong>Rigidbody 2D</strong> - Unity's 2D physics engine</li>
+                    <li><strong>Colliders 2D</strong> - Box and Circle colliders</li>
+                    <li><strong>Collision Detection</strong> - Detecting and reacting to collisions</li>
+                    <li><strong>Joystick Input</strong> - On-screen mobile controls</li>
+                    <li><strong>UI & Canvas</strong> - Displaying a win message on screen</li>
+                    <li><strong>Camera Follow</strong> - Keeping the player in view</li>
+                    <li><strong>Mobile Testing</strong> - Using the Device Simulator</li>
+                </ul>
+
+                <div class="tip">
+                    <strong>💡 Beginner Friendly:</strong> You only need one script for this entire game. Don't worry if
+                    you're new to Unity — every step is explained clearly so you can follow along.
+                </div>
+            </div>
+
+            <!-- Section 2: Project Setup -->
+            <div class="topic">
+                <h2>🔹 Step 1: Create the Project</h2>
+
+                <div class="concept">
+                    <h3>🚀 New Unity Project:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Open <strong>Unity Hub</strong> and click <strong>New Project</strong>.</li>
+                        <li>Select the latest editor version you have installed.</li>
+                        <li>From the templates, choose <strong>2D Core</strong> (we're building a 2D game).</li>
+                        <li>Name it <strong>Carrot Collector</strong> and choose a save location.</li>
+                        <li>Click <strong>Create Project</strong> and wait for Unity to open.</li>
+                    </ol>
+                </div>
+
+                <h3>⚙️ Configure the Editor:</h3>
+                <ul>
+                    <li>Set the layout to <strong>2 by 3</strong> from the top-right corner (optional, recommended).
+                    </li>
+                    <li>Go to <strong>File → Build Settings → Android → Switch Platform</strong>. A Unity icon appears
+                        next to Android when your active platform is set.</li>
+                    <li>In the Game view, set the aspect ratio to <strong>16:9 Landscape</strong>.</li>
+                </ul>
+
+                <div class="tip">
+                    <strong>💡 No Android?</strong> This game works on other platforms too. If switching to Android
+                    doesn't work for you, continue with the default platform and switch later.
+                </div>
+
+                <h3 style="margin-top: 30px;">📁 Organize Your Assets:</h3>
+                <ul>
+                    <li>In the <strong>Scenes</strong> folder, rename the existing scene to <strong>Game</strong>.</li>
+                    <li>In the <strong>Assets</strong> folder, create two new folders: <strong>Sprites</strong> and
+                        <strong>Scripts</strong>.
+                    </li>
+                    <li>Import your art (rabbit, carrot, leaf tile, "You Win" text) by dragging the images into the
+                        <strong>Sprites</strong> folder. You can download free assets from the internet.
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Section 3: Building the Ground -->
+            <div class="topic">
+                <h2>🔹 Step 2: Build the Ground</h2>
+
+                <div class="concept">
+                    <h3>🎨 Background Color:</h3>
+                    <p>Select the <strong>Main Camera</strong>. Under <strong>Clear Flags</strong>, choose
+                        <strong>Solid Color</strong>, and set the <strong>Background Color</strong> to a light green.
+                    </p>
+                </div>
+
+                <h3>🌿 Tiled Ground:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Drag the <strong>leaf tile</strong> sprite into the scene.</li>
+                    <li>Select it and, in the <strong>Sprite Renderer</strong>, change <strong>Draw Mode</strong> from
+                        <strong>Simple</strong> to <strong>Tiled</strong>.
+                    </li>
+                    <li>Select the <strong>Rect Tool</strong> and drag the edges to expand the ground so it fills the
+                        camera view (and a bit beyond, so carrots can be scattered).</li>
+                </ol>
+
+                <div class="key-points">
+                    <h4>💡 Sorting Layers:</h4>
+                    <p>All sprites start at <strong>Order in Layer = 0</strong>. Select the leaf ground and set its
+                        <strong>Order in Layer</strong> to <strong>-5</strong> so it always renders <em>behind</em> the
+                        rabbit and carrots.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Section 4: Adding the Player -->
+            <div class="topic">
+                <h2>🔹 Step 3: Add the Player (Rabbit)</h2>
+
+                <div class="concept">
+                    <h3>🐰 Import & Size:</h3>
+                    <p>Drag the <strong>rabbit</strong> sprite into the scene. If it's too big, select it in the
+                        Sprites folder, set <strong>Pixels Per Unit</strong> to about <strong>400</strong>, set
+                        <strong>Max Size</strong> to <strong>256</strong>, and click <strong>Apply</strong>. (These
+                        steps are optional — you can also just scale it.)
+                    </p>
+                </div>
+
+                <h3>⚙️ Add Physics Components:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>With the rabbit selected: <strong>Add Component → Physics 2D → Rigidbody 2D</strong>.</li>
+                    <li>Set the <strong>Gravity Scale</strong> to <strong>0</strong> (we don't want the rabbit to
+                        fall).</li>
+                    <li>Add a <strong>Box Collider 2D</strong>: <strong>Add Component → Physics 2D → Box Collider
+                            2D</strong>.</li>
+                    <li>Under <strong>Constraints</strong> on the Rigidbody, enable <strong>Freeze Rotation Z</strong>
+                        so the rabbit never spins when it bumps into things.</li>
+                </ol>
+
+                <div class="tip">
+                    <strong>💡 Why Both?</strong> The <strong>Collider</strong> lets the rabbit detect and collide with
+                    other objects. The <strong>Rigidbody</strong> is part of Unity's physics engine — without at least
+                    one Rigidbody in the collision, the collider won't trigger collision events.
+                </div>
+            </div>
+
+            <!-- Section 5: Adding the Carrot -->
+            <div class="topic">
+                <h2>🔹 Step 4: Add the Carrot</h2>
+
+                <div class="concept">
+                    <h3>🥕 Import & Size:</h3>
+                    <p>Drag the <strong>carrot</strong> sprite into the scene. Select it in the Sprites folder, set
+                        <strong>Pixels Per Unit</strong> to about <strong>500</strong>, <strong>Max Size</strong> to
+                        <strong>256</strong>, and click <strong>Apply</strong>.
+                    </p>
+                </div>
+
+                <h3>⚪ Add a Collider:</h3>
+                <ul>
+                    <li><strong>Add Component → Physics 2D → Circle Collider 2D</strong>. Adjust the
+                        <strong>Radius</strong> if you'd like it a little smaller.
+                    </li>
+                </ul>
+
+                <h3 style="margin-top: 30px;">🏷️ Create a Tag:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Select the carrot → <strong>Tag → Add Tag → +</strong>.</li>
+                    <li>Type <strong>Carrot</strong> (with a capital <strong>C</strong>) and save.</li>
+                    <li>Select the carrot again → <strong>Tag → Carrot</strong> to assign it.</li>
+                </ol>
+
+                <div class="tip">
+                    <strong>⚠️ Spelling Matters!</strong> Whatever spelling and capitalization you use for the tag
+                    (<code>Carrot</code>) must <strong>exactly match</strong> the tag you check for in code later.
+                </div>
+            </div>
+
+            <!-- Section 6: Adding the Joystick -->
+            <div class="topic">
+                <h2>🔹 Step 5: Add the On-Screen Joystick</h2>
+
+                <div class="concept">
+                    <h3>📦 Download the Joystick Pack:</h3>
+                    <p>Open the <strong>Unity Asset Store</strong> (Window → Asset Store, or
+                        <strong>assetstore.unity.com</strong>). Search for <strong>joystick</strong>, filter by
+                        <strong>Free</strong>, and choose the <strong>Joystick Pack</strong> by Fanatix Studios.
+                        <strong>Download</strong> it, then <strong>Import</strong> it through the Package Manager.
+                    </p>
+                </div>
+
+                <h3>🖼️ Create a Canvas:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>In the Hierarchy: <strong>right-click → UI → Canvas</strong> (an Event System is created
+                        automatically).</li>
+                    <li>Select the Canvas. On the <strong>Canvas Scaler</strong>, set <strong>UI Scale Mode</strong> to
+                        <strong>Scale With Screen Size</strong>.
+                    </li>
+                    <li>Set the <strong>Reference Resolution</strong> to <strong>1920 × 1080</strong> and the
+                        <strong>Match</strong> slider to <strong>0.5</strong> so it scales for all screen sizes.
+                    </li>
+                </ol>
+
+                <h3 style="margin-top: 30px;">🕹️ Add the Joystick:</h3>
+                <ul>
+                    <li>Go to <strong>Joystick Pack → Prefabs</strong> and drag the <strong>Fixed Joystick</strong>
+                        prefab onto the Canvas. Resize/position it as you like.</li>
+                </ul>
+            </div>
+
+            <!-- Section 7: The Player Movement Script -->
+            <div class="topic">
+                <h2>🔹 Step 6: Write the Player Movement Script</h2>
+
+                <div class="concept">
+                    <h3>📝 Create the Script:</h3>
+                    <p>In your <strong>Scripts</strong> folder: <strong>right-click → Create → C# Script</strong> and
+                        name it <strong>Player</strong>. Drag it onto the rabbit, then double-click to open it.</p>
+                </div>
+
+                <h3>🎮 The Movement Code:</h3>
+                <p>We need a reference to the joystick, a move speed, and horizontal/vertical input values. In
+                    <code>FixedUpdate</code> we read the joystick and move the rabbit with
+                    <code>transform.Translate</code>.
+                </p>
+
+                <div class="example">
+                    <div class="example-header">Player.cs — Movement</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> Player : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Reference to the joystick in the scene</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> FixedJoystick joystick;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> moveSpeed;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> hInput;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> vInput;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> FixedUpdate()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Read joystick input and apply speed</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hInput = joystick.Horizontal * moveSpeed;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vInput = joystick.Vertical * moveSpeed;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Move on X and Y (Z is 0 in a 2D game)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transform.Translate(hInput, vInput, <span class="number">0</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Assign References in the Inspector:</h3>
+                    <ul>
+                        <li>Select the rabbit. Drag the <strong>Fixed Joystick</strong> from the Hierarchy into the
+                            <strong>Joystick</strong> field.
+                        </li>
+                        <li>Set <strong>Move Speed</strong> to a small value like <strong>0.08</strong> for smooth
+                            control (start with 0.5 and lower it if it moves too fast).</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Why FixedUpdate?</strong> Physics-based movement belongs in <code>FixedUpdate</code>,
+                    which runs on a fixed timestep in sync with Unity's physics engine.
+                </div>
+            </div>
+
+            <!-- Section 8: Camera Follow -->
+            <div class="topic">
+                <h2>🔹 Step 7: Make the Camera Follow the Player</h2>
+
+                <div class="concept">
+                    <p>The game only shows what the camera sees. If the rabbit moves off-screen, you can't see it. The
+                        easiest fix is to <strong>parent the Main Camera to the rabbit</strong>.</p>
+                </div>
+
+                <h3>📷 Parent the Camera:</h3>
+                <ul>
+                    <li>In the Hierarchy, drag the <strong>Main Camera</strong> onto the <strong>rabbit</strong> so it
+                        becomes a child. Now the camera moves wherever the rabbit goes.</li>
+                </ul>
+
+                <div class="tip">
+                    <strong>💡 Scatter the Carrots:</strong> Duplicate the carrot (<code>Ctrl/Cmd + D</code>) a few
+                    times and spread them around the level so the player has to explore to collect them all.
+                </div>
+            </div>
+
+            <!-- Section 9: Boundaries -->
+            <div class="topic">
+                <h2>🔹 Step 8: Create Boundaries</h2>
+
+                <div class="concept">
+                    <p>We don't want the player to move beyond the play area. The simplest approach is invisible
+                        collider walls around the edges.</p>
+                </div>
+
+                <h3>🧱 Build the Walls:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Create an empty GameObject, name it <strong>Bound 1</strong>, and <strong>reset</strong> its
+                        Transform position.</li>
+                    <li><strong>Add Component → Physics 2D → Box Collider 2D</strong>.</li>
+                    <li>Increase the collider's <strong>X size</strong> to make a long horizontal wall and move it to
+                        the top edge.</li>
+                    <li><strong>Duplicate</strong> it and negate the <strong>Y position</strong> (add a minus sign) to
+                        place it at the bottom edge.</li>
+                    <li>Create <strong>Bound 3</strong> and <strong>Bound 4</strong> the same way, but increase the
+                        <strong>Y size</strong> for vertical walls on the left and right edges.
+                    </li>
+                    <li>Create an empty GameObject named <strong>Boundaries</strong> and drag all four bounds under it
+                        to keep the Hierarchy tidy.</li>
+                </ol>
+            </div>
+
+            <!-- Section 10: Collision, Score & Win -->
+            <div class="topic">
+                <h2>🔹 Step 9: Collision, Score & Win Condition</h2>
+
+                <div class="concept">
+                    <h3>🎯 The Logic:</h3>
+                    <p>When the rabbit collides with a carrot, we: <strong>(1)</strong> increase the score,
+                        <strong>(2)</strong> destroy the carrot, and <strong>(3)</strong> check if the score reached the
+                        winning score — if so, show the win text.
+                    </p>
+                </div>
+
+                <p>Update <strong>Player.cs</strong> with the collision handling and win logic:</p>
+
+                <div class="example">
+                    <div class="example-header">Player.cs — Full Script</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> Player : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> FixedJoystick joystick;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> moveSpeed;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public int</span> winScore;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> GameObject winText;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> hInput;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> vInput;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">int</span> score = <span class="number">0</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> FixedUpdate()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hInput = joystick.Horizontal * moveSpeed;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;vInput = joystick.Vertical * moveSpeed;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transform.Translate(hInput, vInput, <span class="number">0</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> OnCollisionEnter2D(Collision2D collision)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Did we hit a carrot? (tag must match exactly)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (collision.gameObject.tag == <span class="string">"Carrot"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;score++;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Destroy(collision.gameObject);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Win when all carrots are collected</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (score &gt;= winScore)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;winText.SetActive(<span class="keyword">true</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="key-points">
+                    <h4>💡 How the Win Score Works:</h4>
+                    <p>Each carrot adds <strong>1</strong> to the score. If you have <strong>5</strong> carrots in the
+                        scene, set <strong>Win Score = 5</strong>. When the score reaches the win score, the win text
+                        appears. <strong>Add more carrots? Update the Win Score to match!</strong></p>
+                </div>
+            </div>
+
+            <!-- Section 11: Win Text UI -->
+            <div class="topic">
+                <h2>🔹 Step 10: Create the "You Win" Text</h2>
+
+                <div class="concept">
+                    <h3>🏆 Add the UI Image:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>On the Canvas: <strong>right-click → UI → Image</strong>. Name it <strong>Win</strong>.</li>
+                        <li>Drag your <strong>"You Win"</strong> sprite into the <strong>Source Image</strong> field.
+                        </li>
+                        <li>Click <strong>Set Native Size</strong>, then use the Rect Tool (hold Shift) to size it and
+                            center it on screen.</li>
+                    </ol>
+                </div>
+
+                <h3>🔗 Wire It Up:</h3>
+                <ul>
+                    <li>Select the rabbit and drag the <strong>Win</strong> object into the <strong>Win Text</strong>
+                        field of the Player script.</li>
+                    <li>Set <strong>Win Score</strong> to the number of carrots (e.g. <strong>5</strong>).</li>
+                    <li>Select the <strong>Win</strong> object and <strong>disable it</strong> (uncheck it) so it's
+                        hidden until the player wins.</li>
+                </ul>
+
+                <div class="tip">
+                    <strong>⚠️ Common Error:</strong> If you see <em>"the variable winText has not been assigned"</em>,
+                    it means you won the game but forgot to assign the Win object to the <strong>Win Text</strong>
+                    field.
+                    Assign it in the Inspector to fix it.
+                </div>
+            </div>
+
+            <!-- Section 12: Testing & Polish -->
+            <div class="topic">
+                <h2>🔹 Step 11: Test on Mobile & Polish</h2>
+
+                <div class="concept">
+                    <h3>📱 Device Simulator:</h3>
+                    <p>Open <strong>Window → General → Device Simulator</strong>. Pick a device like
+                        <strong>Google Pixel 5</strong> and rotate it to landscape. Press <strong>Play</strong> and test
+                        collecting all the carrots until the "You Win" message appears.
+                    </p>
+                </div>
+
+                <h3>✨ Make It Look Professional:</h3>
+                <ul>
+                    <li>Select the <strong>Fixed Joystick</strong> and its <strong>Handle</strong>, and lower the
+                        <strong>Alpha</strong> of each <strong>Color</strong> to about <strong>70%</strong> so the
+                        joystick looks semi-transparent.
+                    </li>
+                    <li>Reposition the carrots to make the game more challenging and fun.</li>
+                    <li>Remember: every time you add a carrot, increase the <strong>Win Score</strong>.</li>
+                </ul>
+            </div>
+
+            <!-- Section 13: Summary -->
+            <div class="topic">
+                <h2>🔹 Summary: What You Learned</h2>
+
+                <div class="key-points">
+                    <h4>📚 Key Takeaways:</h4>
+                    <ul>
+                        <li><strong>2D Project Setup</strong> - Created a 2D Core project and switched to Android</li>
+                        <li><strong>Sprites</strong> - Imported and configured rabbit, carrot, and tiled ground</li>
+                        <li><strong>Physics</strong> - Added Rigidbody 2D with zero gravity and frozen rotation</li>
+                        <li><strong>Colliders</strong> - Box and Circle colliders for collision detection</li>
+                        <li><strong>Tags</strong> - Used a "Carrot" tag to identify collectibles</li>
+                        <li><strong>Joystick Input</strong> - Read on-screen joystick values to move the player</li>
+                        <li><strong>Camera Follow</strong> - Parented the camera to keep the player in view</li>
+                        <li><strong>Boundaries</strong> - Built invisible collider walls</li>
+                        <li><strong>Collision & Scoring</strong> - Destroyed carrots, tracked score, and showed a win
+                            message</li>
+                        <li><strong>Mobile Testing</strong> - Verified the game in the Device Simulator</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background: #e0f2f1; padding: 25px; border-radius: 10px; margin: 25px 0; border: 3px solid #26a69a;">
+                    <h4 style="color: #00796b; margin-bottom: 15px; font-size: 1.2em;">🎉 Congratulations!</h4>
+                    <p>You've built a complete, working 2D mobile game from start to finish. Show it off to your friends
+                        and family — then try extending it with your own ideas!</p>
+                </div>
+            </div>
+
+            <!-- Homework Section -->
+            <div class="topic"
+                style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px;">
+                <h2 style="color: #26a69a;">📝 Homework & Challenges</h2>
+
+                <h3>🤔 Reflection Questions:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Why do we set the Rigidbody's Gravity Scale to 0 in a top-down 2D game?</li>
+                    <li>Why must the tag string in code exactly match the tag on the carrot?</li>
+                    <li>What would happen if you forgot to update the Win Score after adding more carrots?</li>
+                </ol>
+
+                <h3 style="margin-top: 30px;">✏️ Extend the Game:</h3>
+                <div class="concept">
+                    <ul>
+                        <li>Add a <strong>score counter</strong> UI text that updates as you collect carrots.</li>
+                        <li>Add a <strong>timer</strong> and challenge the player to collect all carrots before it runs
+                            out.</li>
+                        <li>Add a <strong>sound effect</strong> when a carrot is collected.</li>
+                        <li>Add <strong>obstacles</strong> the rabbit must avoid.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #26a69a; text-align: center;">
+                <h3 style="color: #26a69a; margin-bottom: 20px;">🎮 Great Work!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You've completed your first small game project.</p>
+                <p style="margin-bottom: 25px;">Ready for a 3D challenge? Try the next project!</p>
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <a href="../../pages/small-games.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #78909c 0%, #546e7a 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        ← Back to Small Games Module
+                    </a>
+                    <a href="lesson2.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Next: 3D Endless Dodging Game →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity Small Games Module - Build Complete Games From Start to Finish</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #26a69a;">Module 4: Small Games 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

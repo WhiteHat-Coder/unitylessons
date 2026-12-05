@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn to create specific state classes with inheritance - Build PlayerIdleState and PlayerMoveState for your Unity RPG character controller">
+    <meta name="keywords"
+        content="Unity 6, abstract classes, inheritance, state transitions, RPG states, C# polymorphism">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#667eea">
+
+    <title>Lesson 3: Creating Specific States & Transitions | Unity RPG Course</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🎯 Creating Specific States & Transitions</h1>
+            <p>Build PlayerIdleState and PlayerMoveState with proper inheritance</p>
+        </header>
+
+        <div class="content">
+
+            <!-- Time Overview -->
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-left: none;">
+                <h4 style="color: white;">⏱️ Lesson 3: State Structure & Inheritance</h4>
+                <p style="color: rgba(255,255,255,0.9);">In this lesson, you'll improve your state machine structure by
+                    making EntityState abstract and creating specific state classes. You'll also learn how to set up
+                    transitions between states and pass data through the system!</p>
+            </div>
+
+            <!-- Section 1: Understanding the Structure -->
+            <div class="topic">
+                <h2>🔹 The Improved State Structure</h2>
+
+                <div class="concept">
+                    <h3>📊 Hierarchy Overview:</h3>
+                    <p>We're going to build a proper inheritance hierarchy where EntityState serves as a parent/base
+                        class for all specific states.</p>
+                </div>
+
+                <div
+                    style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px; margin: 25px 0;">
+                    <h4 style="text-align: center; color: #667eea; margin-bottom: 30px; font-size: 1.3em;">Class
+                        Hierarchy</h4>
+
+                    <div style="text-align: center;">
+                        <!-- EntityState (Parent) -->
+                        <div
+                            style="background: white; padding: 20px; border-radius: 10px; border: 3px solid #667eea; display: inline-block; margin-bottom: 20px;">
+                            <h4 style="color: #667eea; margin-bottom: 10px;">📦 EntityState (Abstract)</h4>
+                            <p style="font-size: 0.9em; margin: 5px 0;"><strong>Parent Class / Blueprint</strong></p>
+                            <div
+                                style="text-align: left; margin-top: 15px; padding: 15px; background: #f0f4ff; border-radius: 8px;">
+                                <strong>Contains:</strong>
+                                <ul style="margin: 10px 0 0 20px; line-height: 1.8;">
+                                    <li>StateMachine reference</li>
+                                    <li>Player reference</li>
+                                    <li>Rigidbody reference</li>
+                                    <li>Animator reference</li>
+                                    <li>Timers & animation triggers</li>
+                                    <li>Common functionality</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Arrow -->
+                        <div style="font-size: 2em; color: #667eea; margin: 10px 0;">↓ Inheritance ↓</div>
+
+                        <!-- Child States -->
+                        <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                            <div
+                                style="background: white; padding: 20px; border-radius: 10px; border: 3px solid #4caf50; min-width: 200px;">
+                                <h4 style="color: #4caf50;">🧍 PlayerIdleState</h4>
+                                <p style="font-size: 0.9em; margin: 5px 0;"><strong>Child Class</strong></p>
+                                <div style="text-align: left; margin-top: 15px;">
+                                    <strong>Adds:</strong>
+                                    <ul style="margin: 5px 0 0 20px; line-height: 1.8;">
+                                        <li>Idle-specific logic</li>
+                                        <li>Input detection</li>
+                                        <li>Idle animation</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div
+                                style="background: white; padding: 20px; border-radius: 10px; border: 3px solid #ff9800; min-width: 200px;">
+                                <h4 style="color: #ff9800;">🏃 PlayerMoveState</h4>
+                                <p style="font-size: 0.9em; margin: 5px 0;"><strong>Child Class</strong></p>
+                                <div style="text-align: left; margin-top: 15px;">
+                                    <strong>Adds:</strong>
+                                    <ul style="margin: 5px 0 0 20px; line-height: 1.8;">
+                                        <li>Movement logic</li>
+                                        <li>Velocity control</li>
+                                        <li>Move animation</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <div
+                                style="background: white; padding: 20px; border-radius: 10px; border: 3px solid #f44336; min-width: 200px;">
+                                <h4 style="color: #f44336;">⚔️ PlayerAttackState</h4>
+                                <p style="font-size: 0.9em; margin: 5px 0;"><strong>Child Class</strong></p>
+                                <div style="text-align: left; margin-top: 15px;">
+                                    <strong>Adds:</strong>
+                                    <ul style="margin: 5px 0 0 20px; line-height: 1.8;">
+                                        <li>Attack logic</li>
+                                        <li>Damage detection</li>
+                                        <li>Attack animation</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="key-points">
+                    <h4>💡 Why This Structure?</h4>
+                    <p><strong>The Problem:</strong> If we search for Rigidbody, Animator, etc. in EVERY state
+                        (IdleState, MoveState, JumpState, AttackState...), we'd repeat the same code 10+ times!</p>
+                    <p style="margin-top: 15px;"><strong>The Solution:</strong> Find components ONCE in EntityState, and
+                        all child states automatically have access to them through inheritance!</p>
+                </div>
+            </div>
+
+            <!-- Section 2: Making EntityState Abstract -->
+            <div class="topic">
+                <h2>🔹 Step 1: Making EntityState Abstract</h2>
+
+                <div class="concept">
+                    <h3>🎯 What is an Abstract Class?</h3>
+                    <p>An <strong>abstract</strong> class is a blueprint that cannot be used directly. It MUST be
+                        inherited from to create actual instances.</p>
+                </div>
+
+                <div
+                    style="background: #f0f4ff; padding: 25px; border-radius: 10px; margin: 20px 0; border: 3px solid #667eea;">
+                    <h4 style="color: #667eea; margin-bottom: 15px;">🔐 Why Make It Abstract?</h4>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li><strong>Clear Intent:</strong> Shows that EntityState is only a template, not meant to be
+                            used directly</li>
+                        <li><strong>Prevents Mistakes:</strong> Forces developers to create specific states (IdleState,
+                            MoveState) instead of using EntityState directly</li>
+                        <li><strong>Clean Design:</strong> Makes the code easier to understand for yourself and other
+                            developers</li>
+                        <li><strong>Best Practice:</strong> Industry-standard approach for base classes</li>
+                    </ol>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">EntityState.cs - Add "abstract" Keyword</div>
+                    <pre><code>using UnityEngine;
+
+// Add "abstract" before "class"
+public abstract class EntityState
+{
+    protected StateMachine stateMachine;
+    protected Player player;  // NEW: We'll add this!
+    protected string stateName;
+
+    public EntityState(StateMachine stateMachine, Player player, string stateName)
+    {
+        this.stateMachine = stateMachine;
+        this.player = player;  // NEW!
+        this.stateName = stateName;
+    }
+
+    public virtual void Enter()
+    {
+        Debug.Log("I enter " + stateName);
+    }
+
+    public virtual void Update()
+    {
+        Debug.Log("I run update of " + stateName);
+    }
+
+    public virtual void Exit()
+    {
+        Debug.Log("I exit " + stateName);
+    }
+}</code></pre>
+                </div>
+
+                <div class="tip">
+                    <strong>⚠️ Important Change:</strong> We added a <code>Player player</code> parameter to the
+                    constructor! This allows states to access information about the player object and other states.
+                </div>
+
+                <h3 style="margin-top: 30px;">❌ What Happens Now?</h3>
+                <div
+                    style="background: #ffebee; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #f44336;">
+                    <p><strong>If you try to use EntityState directly in Player.cs:</strong></p>
+                    <pre><code>// This will now cause an ERROR:
+idleState = new EntityState(stateMachine, this, "Idle");
+// Error: "Cannot create instance of abstract type"</code></pre>
+                    <p style="margin-top: 15px;"><strong>✅ This is GOOD!</strong> It forces us to create proper state
+                        classes!</p>
+                </div>
+            </div>
+
+            <!-- Section 3: Creating PlayerIdleState -->
+            <div class="topic">
+                <h2>🔹 Step 2: Creating PlayerIdleState</h2>
+
+                <div class="concept">
+                    <h3>📝 Create New Script:</h3>
+                    <p>In Unity, create a new C# script called <strong>PlayerIdleState</strong>.</p>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">PlayerIdleState.cs - Complete Code</div>
+                    <pre><code>using UnityEngine;
+
+public class PlayerIdleState : EntityState
+{
+    // Constructor - Auto-generated
+    public PlayerIdleState(StateMachine stateMachine, Player player, string stateName) 
+        : base(stateMachine, player, stateName)
+    {
+    }
+
+    public override void Enter()
+    {
+        base.Enter();  // Calls parent's Enter() - shows debug message
+        // TODO: Add idle-specific initialization here
+    }
+
+    public override void Update()
+    {
+        base.Update();  // Calls parent's Update() - shows debug message
+
+        // Check for input to transition to MoveState
+        if (Input.GetKeyDown(KeyCode.F))
+        {
+            stateMachine.ChangeState(player.MoveState);
+        }
+    }
+
+    public override void Exit()
+    {
+        base.Exit();  // Calls parent's Exit() - shows debug message
+        // TODO: Add idle-specific cleanup here
+    }
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">🔍 Code Breakdown:</h3>
+
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">1️⃣ Inheritance</h4>
+                    <pre><code>public class PlayerIdleState : EntityState</code></pre>
+                    <p>The <code>: EntityState</code> means PlayerIdleState <strong>inherits from</strong> EntityState.
+                        It gets all the variables and methods from EntityState!</p>
+                </div>
+
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #4caf50;">2️⃣ Constructor with Base Call</h4>
+                    <pre><code>public PlayerIdleState(StateMachine stateMachine, Player player, string stateName) 
+    : base(stateMachine, player, stateName)
+{
+}</code></pre>
+                    <p><strong>What does <code>: base(...)</code> do?</strong></p>
+                    <p>It calls the parent class's constructor FIRST, passing the parameters up to EntityState so it can
+                        initialize its variables.</p>
+
+                    <div class="tip" style="margin-top: 15px;">
+                        <strong>Quick Generation:</strong> In Visual Studio, put your cursor on the red underline, press
+                        <strong>Ctrl + .</strong> (or Alt + Enter), and select "Generate constructor" to auto-create
+                        this!
+                    </div>
+                </div>
+
+                <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #ff9800;">3️⃣ Override Methods</h4>
+                    <pre><code>public override void Update()
+{
+    base.Update();  // Optional: Call parent's version first
+    
+    // Add your custom logic here
+    if (Input.GetKeyDown(KeyCode.F))
+    {
+        stateMachine.ChangeState(player.MoveState);
+    }
+}</code></pre>
+                    <p><strong>What is <code>override</code>?</strong></p>
+                    <p>It replaces the parent's version with your custom version. You can optionally call
+                        <code>base.Update()</code> to also run the parent's code.</p>
+                </div>
+
+                <div style="background: #f0f4ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">4️⃣ State Transition Logic</h4>
+                    <pre><code>if (Input.GetKeyDown(KeyCode.F))
+{
+    stateMachine.ChangeState(player.MoveState);
+}</code></pre>
+                    <p><strong>How does this work?</strong></p>
+                    <ul style="margin-top: 10px; line-height: 1.8;">
+                        <li><code>stateMachine</code> - Inherited from EntityState</li>
+                        <li><code>player</code> - Reference to Player script (also from EntityState)</li>
+                        <li><code>player.MoveState</code> - Access the MoveState instance from Player</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 4: Creating PlayerMoveState -->
+            <div class="topic">
+                <h2>🔹 Step 3: Creating PlayerMoveState</h2>
+
+                <div class="concept">
+                    <h3>📝 Create New Script:</h3>
+                    <p>In Unity, create a new C# script called <strong>PlayerMoveState</strong>.</p>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">PlayerMoveState.cs - Complete Code</div>
+                    <pre><code>using UnityEngine;
+
+public class PlayerMoveState : EntityState
+{
+    public PlayerMoveState(StateMachine stateMachine, Player player, string stateName) 
+        : base(stateMachine, player, stateName)
+    {
+    }
+
+    public override void Enter()
+    {
+        base.Enter();
+        // TODO: Start movement animation
+    }
+
+    public override void Update()
+    {
+        base.Update();
+
+        // Check for input to transition back to IdleState
+        if (Input.GetKeyDown(KeyCode.G))
+        {
+            stateMachine.ChangeState(player.IdleState);
+        }
+    }
+
+    public override void Exit()
+    {
+        base.Exit();
+        // TODO: Stop movement
+    }
+}</code></pre>
+                </div>
+
+                <div class="key-points">
+                    <h4>🔄 Bidirectional Transitions:</h4>
+                    <ul>
+                        <li><strong>Idle → Move:</strong> Press F key (in IdleState)</li>
+                        <li><strong>Move → Idle:</strong> Press G key (in MoveState)</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>Notice:</strong> Each state handles its OWN input. When you're
+                        in MoveState, pressing F does nothing because that input isn't checked in MoveState!</p>
+                </div>
+            </div>
+
+            <!-- Section 5: Updating Player Script -->
+            <div class="topic">
+                <h2>🔹 Step 4: Updating the Player Script</h2>
+
+                <div class="concept">
+                    <h3>🔧 Required Changes:</h3>
+                    <p>We need to update Player.cs to use the new state classes and make states accessible to each
+                        other.</p>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">Player.cs - Updated Complete Code</div>
+                    <pre><code>using UnityEngine;
+
+public class Player : MonoBehaviour
+{
+    private StateMachine stateMachine;
+
+    // Use { get; private set; } for encapsulation
+    public PlayerIdleState IdleState { get; private set; }
+    public PlayerMoveState MoveState { get; private set; }
+
+    private void Awake()
+    {
+        stateMachine = new StateMachine();
+
+        // Create states - pass "this" for player reference
+        IdleState = new PlayerIdleState(stateMachine, this, "Idle");
+        MoveState = new PlayerMoveState(stateMachine, this, "Move");
+    }
+
+    private void Start()
+    {
+        stateMachine.Initialize(IdleState);
+    }
+
+    private void Update()
+    {
+        stateMachine.CurrentState.Update();
+    }
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">🔍 Important Changes:</h3>
+
+                <div style="background: #f0f4ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">1️⃣ Encapsulation with Properties</h4>
+                    <pre><code>public PlayerIdleState IdleState { get; private set; }
+public PlayerMoveState MoveState { get; private set; }</code></pre>
+                    <p><strong>What does this do?</strong></p>
+                    <ul style="margin-top: 10px; line-height: 1.8;">
+                        <li><strong>public get:</strong> Other scripts (including states) can READ these values</li>
+                        <li><strong>private set:</strong> Only Player.cs can ASSIGN/CHANGE these values</li>
+                    </ul>
+                    <div
+                        style="margin-top: 15px; padding: 15px; background: white; border-left: 4px solid #667eea; border-radius: 5px;">
+                        <strong>Why?</strong> This allows IdleState to access <code>player.MoveState</code> for
+                        transitions, but prevents external scripts from accidentally replacing or breaking the state
+                        instances!
+                    </div>
+                </div>
+
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #4caf50;">2️⃣ Passing "this" as Player Reference</h4>
+                    <pre><code>IdleState = new PlayerIdleState(stateMachine, this, "Idle");</code></pre>
+                    <p><strong>What is "this"?</strong></p>
+                    <p>Inside Player.cs, <code>this</code> refers to the current Player instance. We're passing the
+                        Player object itself to the state so it can access player.IdleState, player.MoveState, etc.</p>
+                </div>
+            </div>
+
+            <!-- Section 6: Setting Up Input System -->
+            <div class="topic">
+                <h2>🔹 Step 5: Input System Configuration</h2>
+
+                <div class="concept">
+                    <h3>⚙️ Enable Both Input Systems:</h3>
+                    <p>If <code>Input.GetKeyDown()</code> doesn't work, you need to configure Unity's input settings.
+                    </p>
+                </div>
+
+                <div
+                    style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #ff9800;">
+                    <h4 style="color: #ff9800;">📋 Setup Steps:</h4>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>Go to <strong>Edit → Project Settings</strong></li>
+                        <li>Find <strong>Player</strong> in the left sidebar</li>
+                        <li>Scroll down to <strong>Other Settings</strong></li>
+                        <li>Find <strong>Active Input Handling</strong></li>
+                        <li>Change it to <strong>"Both"</strong></li>
+                        <li>Click <strong>Apply</strong> and restart Unity if prompted</li>
+                    </ol>
+                </div>
+
+                <div class="tip">
+                    <strong>📚 Note:</strong> We're using the old Input System (<code>Input.GetKeyDown</code>) for
+                    simplicity. You can upgrade to the new Input System later in your project!
+                </div>
+            </div>
+
+            <!-- Section 7: Testing -->
+            <div class="topic">
+                <h2>🔹 Step 6: Testing State Transitions</h2>
+
+                <div class="concept">
+                    <h3>🧪 Let's Test Everything!</h3>
+                </div>
+
+                <h3>📋 Testing Steps:</h3>
+                <ol style="margin-left: 20px; line-height: 2;">
+                    <li>Make sure your Player GameObject has the Player script attached</li>
+                    <li>Open the Console window (Window → General → Console)</li>
+                    <li>Click Play</li>
+                    <li>Press <strong>F</strong> key to transition to MoveState</li>
+                    <li>Press <strong>G</strong> key to transition back to IdleState</li>
+                </ol>
+
+                <h3 style="margin-top: 30px;">✅ Expected Console Output:</h3>
+                <div
+                    style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #4caf50;">
+                    <h4 style="color: #4caf50;">On Play (Initial State):</h4>
+                    <pre style="background: #1e1e1e; color: #4caf50; padding: 15px; border-radius: 8px;"><code>I enter Idle
+I run update of Idle
+I run update of Idle
+...</code></pre>
+
+                    <h4 style="color: #4caf50; margin-top: 20px;">When Pressing F (Idle → Move):</h4>
+                    <pre style="background: #1e1e1e; color: #4caf50; padding: 15px; border-radius: 8px;"><code>I exit Idle
+I enter Move
+I run update of Move
+I run update of Move
+...</code></pre>
+
+                    <h4 style="color: #4caf50; margin-top: 20px;">When Pressing G (Move → Idle):</h4>
+                    <pre style="background: #1e1e1e; color: #4caf50; padding: 15px; border-radius: 8px;"><code>I exit Move
+I enter Idle
+I run update of Idle
+I run update of Idle
+...</code></pre>
+                </div>
+
+                <div class="key-points">
+                    <h4>🎉 What You've Achieved:</h4>
+                    <ul>
+                        <li>✅ Proper state transition flow (Exit → Update CurrentState → Enter)</li>
+                        <li>✅ Independent state logic (F only works in Idle, G only works in Move)</li>
+                        <li>✅ Clean, scalable architecture</li>
+                        <li>✅ States can access each other through the Player reference</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 8: Understanding State Independence -->
+            <div class="topic">
+                <h2>🔹 State Independence in Action</h2>
+
+                <div
+                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 15px; margin: 25px 0; color: white;">
+                    <h3 style="color: white; text-align: center; margin-bottom: 25px;">🔒 The Power of Isolated States
+                    </h3>
+
+                    <div
+                        style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                        <h4 style="color: white;">Scenario 1: In IdleState</h4>
+                        <ul style="line-height: 1.8;">
+                            <li>✅ Pressing <strong>F</strong> → Transitions to MoveState</li>
+                            <li>❌ Pressing <strong>G</strong> → Nothing happens (not listening for G)</li>
+                            <li>❌ Pressing <strong>Jump</strong> → Nothing happens (input not defined)</li>
+                        </ul>
+                    </div>
+
+                    <div
+                        style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                        <h4 style="color: white;">Scenario 2: In MoveState</h4>
+                        <ul style="line-height: 1.8;">
+                            <li>❌ Pressing <strong>F</strong> → Nothing happens (not listening for F anymore)</li>
+                            <li>✅ Pressing <strong>G</strong> → Transitions back to IdleState</li>
+                            <li>❌ Pressing <strong>Attack</strong> → Nothing happens (would need to add that)</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+                        <h4 style="color: white;">Scenario 3: Future AttackState</h4>
+                        <ul style="line-height: 1.8;">
+                            <li>❌ Pressing <strong>F</strong> → Nothing happens</li>
+                            <li>❌ Pressing <strong>G</strong> → Nothing happens</li>
+                            <li>❌ Pressing <strong>Jump</strong> → Nothing happens (can't interrupt attack!)</li>
+                            <li>✅ Animation ends → Automatically transitions back to IdleState</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="key-points">
+                    <h4>💡 Why This Matters:</h4>
+                    <p>This architecture prevents unwanted behavior like:</p>
+                    <ul>
+                        <li>🚫 Jumping while attacking</li>
+                        <li>🚫 Attacking while jumping</li>
+                        <li>🚫 Using skills during animations</li>
+                        <li>🚫 Conflicting movements</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>Each state has FULL CONTROL over what it responds to!</strong>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Section 9: Benefits Recap -->
+            <div class="topic">
+                <h2>🔹 Why This Structure is Powerful</h2>
+
+                <div
+                    style="background: #f0f4ff; padding: 25px; border-radius: 10px; margin: 25px 0; border: 3px solid #667eea;">
+                    <h4 style="color: #667eea; margin-bottom: 20px;">✨ Key Benefits</h4>
+
+                    <table>
+                        <tr>
+                            <th>Benefit</th>
+                            <th>Explanation</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Code Reusability</strong></td>
+                            <td>Common functionality in EntityState is inherited by ALL states automatically</td>
+                        </tr>
+                        <tr>
+                            <td><strong>No Repetition</strong></td>
+                            <td>Find Rigidbody, Animator once in EntityState instead of 10+ times</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Easy to Extend</strong></td>
+                            <td>Adding a new state is as simple as creating one new class</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Independent Logic</strong></td>
+                            <td>Each state has its own Update(), doesn't interfere with others</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Clean Transitions</strong></td>
+                            <td>Explicit state changes through ChangeState() method</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Easy to Understand</strong></td>
+                            <td>Clear which code runs in which state - great for debugging</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div
+                    style="background: #e8f5e9; padding: 25px; border-radius: 10px; margin: 25px 0; border: 2px solid #4caf50;">
+                    <h4 style="color: #4caf50; margin-bottom: 15px;">🚀 What You Can Build Now:</h4>
+                    <p>Imagine how easy it is to develop a character now:</p>
+                    <ol style="margin-left: 20px; line-height: 2; margin-top: 15px;">
+                        <li>Create a new state class (e.g., PlayerJumpState)</li>
+                        <li>Inherit from EntityState</li>
+                        <li>Override Enter() to start jump</li>
+                        <li>Override Update() to handle air control</li>
+                        <li>Override Exit() to land</li>
+                        <li>Add transition logic in other states</li>
+                    </ol>
+                    <p style="margin-top: 20px;"><strong>That's it! No complex conditional chains, no spaghetti
+                            code!</strong></p>
+                </div>
+            </div>
+
+            <!-- Section 10: What's Next -->
+            <div class="topic">
+                <h2>🔹 What's Coming Next</h2>
+
+                <div class="key-points">
+                    <h4>📚 Upcoming Lessons Will Cover:</h4>
+                    <ul>
+                        <li><strong>Adding Components:</strong> Rigidbody2D, Animator, etc. to EntityState</li>
+                        <li><strong>Real Movement:</strong> Making the character actually move in MoveState</li>
+                        <li><strong>Animations:</strong> Connecting state transitions to animations</li>
+                        <li><strong>More States:</strong> Jump, Dash, Attack, and special abilities</li>
+                        <li><strong>Input Management:</strong> Better input handling system</li>
+                        <li><strong>Data Management:</strong> Player stats, timers, cooldowns</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <strong>🎓 This Is the Foundation!</strong> What you built today is the "sharpening tools" phase.
+                    It's the hardest conceptual part. From here, everything gets easier and more fun because you'll be
+                    adding features to this solid foundation!
+                </div>
+            </div>
+
+            <!-- Section 11: Practice Challenges -->
+            <div class="topic"
+                style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px;">
+                <h2 style="color: #667eea;">📝 Practice Challenges</h2>
+
+                <h3>🎯 Challenge 1: Create a Third State</h3>
+                <div class="concept">
+                    <p>Create a <strong>PlayerJumpState</strong> (don't worry about actual jumping yet):</p>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>Create PlayerJumpState.cs that inherits from EntityState</li>
+                        <li>Add it to Player.cs as a public property</li>
+                        <li>Make IdleState transition to JumpState when pressing Space</li>
+                        <li>Make JumpState transition back to IdleState when pressing Space again</li>
+                        <li>Test: Idle → Jump → Idle transitions</li>
+                    </ol>
+                </div>
+
+                <h3 style="margin-top: 30px;">🎯 Challenge 2: Add a Timer</h3>
+                <div class="concept">
+                    <p>Make MoveState automatically return to IdleState after 3 seconds:</p>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>In EntityState, add: <code>protected float stateTimer;</code></li>
+                        <li>In MoveState.Enter(), set: <code>stateTimer = 3f;</code></li>
+                        <li>In MoveState.Update(), add:
+                            <pre
+                                style="background: #1e1e1e; color: #4caf50; padding: 15px; border-radius: 8px; margin-top: 10px;"><code>stateTimer -= Time.deltaTime;
+if (stateTimer <= 0)
+{
+    stateMachine.ChangeState(player.IdleState);
+}</code></pre>
+                        </li>
+                        <li>Test: Move state should auto-return to Idle after 3 seconds!</li>
+                    </ol>
+                </div>
+
+                <h3 style="margin-top: 30px;">🎯 Challenge 3: Prevent Rapid Switching</h3>
+                <div class="concept">
+                    <p>Currently you can spam F and G. Can you prevent transitions if the state was entered less than
+                        0.2 seconds ago?</p>
+                    <div class="tip" style="margin-top: 15px;">
+                        <strong>Hint:</strong> Use <code>Time.time</code> to track when the state was entered, and check
+                        if enough time has passed before allowing a transition!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 12: Troubleshooting -->
+            <div class="topic">
+                <h2>🔹 Common Issues & Solutions</h2>
+
+                <table>
+                    <tr>
+                        <th>Problem</th>
+                        <th>Solution</th>
+                    </tr>
+                    <tr>
+                        <td>"Cannot create instance of abstract type"</td>
+                        <td>Good! Create PlayerIdleState instead of using EntityState directly</td>
+                    </tr>
+                    <tr>
+                        <td>Constructor has red underline</td>
+                        <td>Regenerate it: Delete constructor, Ctrl+. → "Generate constructor"</td>
+                    </tr>
+                    <tr>
+                        <td>player.MoveState doesn't exist</td>
+                        <td>Make sure you changed MoveState to a property:
+                            <code>public PlayerMoveState MoveState { get; private set; }</code></td>
+                    </tr>
+                    <tr>
+                        <td>Input not working</td>
+                        <td>Check Project Settings → Player → Active Input Handling = "Both"</td>
+                    </tr>
+                    <tr>
+                        <td>States not transitioning</td>
+                        <td>Check Console for errors; verify you're using the correct key codes</td>
+                    </tr>
+                    <tr>
+                        <td>Can transition in wrong state</td>
+                        <td>Make sure input check is in the CORRECT state's Update() method</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Navigation -->
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #667eea; text-align: center;">
+                <h3 style="color: #667eea; margin-bottom: 20px;">🎮 State Structure Complete!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You now have a proper inheritance hierarchy and
+                    working state transitions!</p>
+                <p style="margin-bottom: 25px;">Next, we'll add real components and make the character actually move.
+                </p>
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson2.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        ← Lesson 2: Base FSM
+                    </a>
+                    <a href="lesson4.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Next: Adding Components →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity RPG Game Course - The Ultimate Guide to Creating an RPG Game in Unity 6</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #667eea;">Module 3: Advanced RPG Development 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

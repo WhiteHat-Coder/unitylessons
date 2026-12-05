@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Learn to set up Unity's New Input System for your RPG character - Create Input Actions, handle movement input, and integrate with your State Machine">
+    <meta name="keywords"
+        content="Unity Input System, Input Actions, Unity 6 input, RPG controls, player input, vector2 input">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#667eea">
+
+    <title>Lesson 4: Setting Up the New Input System | Unity RPG Course</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🎮 Setting Up the New Input System</h1>
+            <p>Configure Unity's Input System for professional character control</p>
+        </header>
+
+        <div class="content">
+
+            <!-- Time Overview -->
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-left: none;">
+                <h4 style="color: white;">⏱️ Lesson 4: Unity's New Input System</h4>
+                <p style="color: rgba(255,255,255,0.9);">In this lesson, you'll set up Unity's modern Input System for
+                    your RPG character. We'll create Input Actions, configure keyboard controls, and integrate
+                    everything with your State Machine. This is the final setup step before we start building real
+                    character movement!</p>
+            </div>
+
+            <!-- Section 1: Old vs New Input System -->
+            <div class="topic">
+                <h2>🔹 Understanding Unity's Input Systems</h2>
+
+                <div class="concept">
+                    <h3>🤔 Two Input Systems - Which One?</h3>
+                    <p>Unity has TWO input systems available. Let's understand the difference:</p>
+                </div>
+
+                <table style="margin: 20px 0;">
+                    <tr>
+                        <th>Feature</th>
+                        <th>Old Input System</th>
+                        <th>New Input System</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Code Example</strong></td>
+                        <td><code>Input.GetKeyDown(KeyCode.W)</code></td>
+                        <td>Uses Input Actions (asset-based)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Setup</strong></td>
+                        <td>✅ None - code directly</td>
+                        <td>⚙️ Requires initial configuration</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Flexibility</strong></td>
+                        <td>Simple, quick for prototyping</td>
+                        <td>✅ Better for complex projects</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Rebinding</strong></td>
+                        <td>❌ Hard to implement</td>
+                        <td>✅ Built-in support</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Multiple Devices</strong></td>
+                        <td>Manual handling</td>
+                        <td>✅ Automatic device switching</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Action Maps</strong></td>
+                        <td>❌ Manual state management</td>
+                        <td>✅ Character/Car/Helicopter modes</td>
+                    </tr>
+                </table>
+
+                <div class="key-points">
+                    <h4>💡 Why We're Using the New Input System:</h4>
+                    <ul>
+                        <li><strong>Community Feedback:</strong> Students requested it for the course update</li>
+                        <li><strong>Professional Standard:</strong> Used in modern Unity projects</li>
+                        <li><strong>Better Architecture:</strong> Separates input configuration from code</li>
+                        <li><strong>Future-Proof:</strong> Unity's recommended approach going forward</li>
+                        <li><strong>Not That Difficult:</strong> Takes one lesson to set up!</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <strong>📚 Note:</strong> The old system isn't "worse" - it's just older and simpler. The new system
+                    requires setup, but gives you more power and flexibility for complex games!
+                </div>
+            </div>
+
+            <!-- Section 2: Enabling Both Input Systems -->
+            <div class="topic">
+                <h2>🔹 Step 1: Enable Both Input Systems</h2>
+
+                <div class="concept">
+                    <h3>⚙️ Project Settings Configuration:</h3>
+                    <p>First, we need to enable both input systems so we can use the new one.</p>
+                </div>
+
+                <div
+                    style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #ff9800;">
+                    <h4 style="color: #ff9800;">📋 Configuration Steps:</h4>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>Go to <strong>Edit → Project Settings</strong></li>
+                        <li>Select <strong>Player</strong> from the left sidebar</li>
+                        <li>Scroll down to <strong>Other Settings</strong></li>
+                        <li>Find <strong>Active Input Handling</strong></li>
+                        <li>Change from "Input Manager (Old)" to <strong>"Both"</strong></li>
+                        <li>Click <strong>Apply</strong></li>
+                        <li>Unity may ask to restart - click <strong>Yes</strong></li>
+                    </ol>
+                </div>
+
+                <div class="tip">
+                    <strong>Why "Both"?</strong> This allows you to use the old Input system alongside the new one
+                    during development. Once you're comfortable, you can switch to "Input System Package (New)" only.
+                </div>
+            </div>
+
+            <!-- Section 3: Creating Input Actions -->
+            <div class="topic">
+                <h2>🔹 Step 2: Creating Input Actions Asset</h2>
+
+                <div class="concept">
+                    <h3>📝 Create the Input Actions File:</h3>
+                    <p>The New Input System uses an asset file to configure all your inputs visually.</p>
+                </div>
+
+                <h3>🔧 Creation Steps:</h3>
+                <ol style="margin-left: 20px; line-height: 2;">
+                    <li>In your Project window, navigate to <strong>Assets/InputSystem</strong> folder (create if
+                        needed)</li>
+                    <li>Right-click → <strong>Create → Input Actions</strong></li>
+                    <li>Name it <strong>"PlayerInputSet"</strong></li>
+                </ol>
+
+                <div
+                    style="background: #ffebee; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #f44336;">
+                    <h4 style="color: #f44336;">⚠️ Important Naming Warning!</h4>
+                    <p><strong>Don't name it "PlayerInput"!</strong></p>
+                    <p>Unity has a built-in component also called "PlayerInput". If you use the same name, you'll get
+                        confusing errors later.</p>
+                    <p style="margin-top: 15px;"><strong>✅ Good Name:</strong> PlayerInputSet, PlayerControls,
+                        PlayerInputActions</p>
+                    <p><strong>❌ Bad Name:</strong> PlayerInput (conflicts with Unity's component)</p>
+                </div>
+            </div>
+
+            <!-- Section 4: Configuring Input Actions -->
+            <div class="topic">
+                <h2>🔹 Step 3: Configuring the Input Actions</h2>
+
+                <div class="concept">
+                    <h3>🎛️ Input Actions Window:</h3>
+                    <p>Click on your PlayerInputSet asset to open the Input Actions editor window.</p>
+                </div>
+
+                <h3>1️⃣ Create a Control Scheme:</h3>
+                <div style="background: #f0f4ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <p><strong>Control Schemes</strong> define which devices can be used (keyboard, gamepad, touch,
+                        etc.)</p>
+                    <ol style="margin-left: 20px; line-height: 2; margin-top: 15px;">
+                        <li>Click <strong>"Add Control Scheme"</strong> (top-right area)</li>
+                        <li>Name: <strong>"KeyboardMouse"</strong></li>
+                        <li>Click <strong>"Add Device"</strong></li>
+                        <li>Add <strong>Keyboard</strong></li>
+                        <li>Click <strong>"Add Device"</strong> again</li>
+                        <li>Add <strong>Mouse</strong></li>
+                        <li>Click <strong>Save</strong></li>
+                    </ol>
+                </div>
+
+                <h3 style="margin-top: 30px;">2️⃣ Create an Action Map:</h3>
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #4caf50;">📚 What is an Action Map?</h4>
+                    <p>An <strong>Action Map</strong> is a collection of actions grouped by context.</p>
+                    <div
+                        style="margin-top: 15px; padding: 15px; background: white; border-left: 4px solid #4caf50; border-radius: 5px;">
+                        <strong>Example - GTA Game:</strong>
+                        <ul style="margin-top: 10px;">
+                            <li><strong>Character Action Map:</strong> Walk, Run, Jump, Shoot</li>
+                            <li><strong>Car Action Map:</strong> Accelerate, Brake, Steer, Horn</li>
+                            <li><strong>Helicopter Action Map:</strong> Pitch, Yaw, Throttle</li>
+                        </ul>
+                        <p style="margin-top: 10px;"><em>You switch between action maps depending on what the player is
+                                controlling!</em></p>
+                    </div>
+                    <ol style="margin-left: 20px; line-height: 2; margin-top: 15px;">
+                        <li>In the left column, click <strong>"+"</strong> next to "Action Maps"</li>
+                        <li>Name it <strong>"Player"</strong></li>
+                    </ol>
+                </div>
+
+                <h3 style="margin-top: 30px;">3️⃣ Create Movement Action:</h3>
+                <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <p><strong>Actions</strong> are specific inputs like Movement, Jump, Attack, etc.</p>
+                    <ol style="margin-left: 20px; line-height: 2; margin-top: 15px;">
+                        <li>With "Player" action map selected, click <strong>"+"</strong> next to "Actions"</li>
+                        <li>Rename the new action to <strong>"Movement"</strong></li>
+                        <li>In the right panel, change <strong>Action Type</strong> from "Button" to
+                            <strong>"Value"</strong></li>
+                        <li>Change <strong>Control Type</strong> to <strong>"Vector 2"</strong></li>
+                    </ol>
+                    <div class="tip" style="margin-top: 15px;">
+                        <strong>Why Vector2?</strong> Movement needs X (left/right) and Y (up/down) values, which is
+                        exactly what a Vector2 provides!
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px;">4️⃣ Set Up WASD Keys:</h3>
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>Expand the "Movement" action (click the arrow)</li>
+                        <li>You'll see a binding - delete it (we'll create a better one)</li>
+                        <li>Click <strong>"+"</strong> on Movement → Select <strong>"Add Up/Down/Left/Right
+                                Composite"</strong></li>
+                        <li>This creates 4 directional inputs!</li>
+                    </ol>
+
+                    <div
+                        style="margin-top: 20px; padding: 20px; background: white; border-radius: 8px; border: 2px solid #667eea;">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">Configure Each Direction:</h4>
+
+                        <table style="margin-top: 10px;">
+                            <tr>
+                                <th>Direction</th>
+                                <th>Steps</th>
+                            </tr>
+                            <tr>
+                                <td><strong>Up (W)</strong></td>
+                                <td>
+                                    1. Click "Up"<br>
+                                    2. Select scheme: Keyboard & Mouse<br>
+                                    3. Click "Listen" button<br>
+                                    4. Press <strong>W</strong> on keyboard
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Down (S)</strong></td>
+                                <td>
+                                    1. Click "Down"<br>
+                                    2. Select scheme: Keyboard & Mouse<br>
+                                    3. Click "Listen"<br>
+                                    4. Press <strong>S</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Left (A)</strong></td>
+                                <td>
+                                    1. Click "Left"<br>
+                                    2. Select scheme: Keyboard & Mouse<br>
+                                    3. Click "Listen"<br>
+                                    4. Press <strong>A</strong>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Right (D)</strong></td>
+                                <td>
+                                    1. Click "Right"<br>
+                                    2. Select scheme: Keyboard & Mouse<br>
+                                    3. Click "Listen"<br>
+                                    4. Press <strong>D</strong>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px;">5️⃣ Important Mode Setting:</h3>
+                <div
+                    style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #4caf50;">
+                    <h4 style="color: #4caf50;">⚙️ Change Composite Mode:</h4>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>Click on the "Up/Down/Left/Right Composite" (not the individual directions)</li>
+                        <li>In the right panel, find <strong>Mode</strong></li>
+                        <li>Change from "Digital Normalized" to <strong>"Digital"</strong></li>
+                    </ol>
+                    <div
+                        style="margin-top: 15px; padding: 15px; background: white; border-left: 4px solid #4caf50; border-radius: 5px;">
+                        <strong>Why Digital instead of Digital Normalized?</strong>
+                        <ul style="margin-top: 10px;">
+                            <li><strong>Digital Normalized:</strong> Pressing W+D gives (0.7, 0.7) - diagonal movement
+                                is slower!</li>
+                            <li><strong>Digital:</strong> Pressing W+D gives (1, 1) - consistent movement speed</li>
+                        </ul>
+                        <p style="margin-top: 10px;"><strong>Result:</strong> Either you have input (1) or you don't
+                            (0). No weird 0.7 values!</p>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 30px;">6️⃣ Save Everything:</h3>
+                <div
+                    style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #ff9800;">
+                    <h4 style="color: #ff9800;">💾 Don't Forget to Save!</h4>
+                    <p>Click the <strong>"Save Asset"</strong> button at the top of the Input Actions window.</p>
+                    <p style="margin-top: 10px;"><strong>⚠️ If you don't save, all your work will be lost!</strong></p>
+                </div>
+            </div>
+
+            <!-- Section 5: Generate C# Class -->
+            <div class="topic">
+                <h2>🔹 Step 4: Generate C# Class</h2>
+
+                <div class="concept">
+                    <h3>🔮 Magic Button Time!</h3>
+                    <p>Unity can automatically generate a C# script from your Input Actions. This lets you access inputs
+                        in your code!</p>
+                </div>
+
+                <div style="background: #f0f4ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">📋 Generation Steps:</h4>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>Select your <strong>PlayerInputSet</strong> asset in the Project window</li>
+                        <li>In the Inspector, find the <strong>checkbox: "Generate C# Class"</strong></li>
+                        <li>Check the box ✅</li>
+                        <li>The Class Name should auto-fill as <strong>"PlayerInputSet"</strong></li>
+                        <li>Leave the path as default (same folder as the asset)</li>
+                        <li>Click <strong>"Apply"</strong></li>
+                    </ol>
+                </div>
+
+                <div
+                    style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #4caf50;">
+                    <h4 style="color: #4caf50;">✅ What Just Happened?</h4>
+                    <p>Unity created a C# script called <strong>PlayerInputSet.cs</strong> next to your Input Actions
+                        asset!</p>
+                    <p style="margin-top: 15px;">This script contains:</p>
+                    <ul style="margin-top: 10px;">
+                        <li>Auto-generated code that represents your input configuration</li>
+                        <li>Methods to enable/disable the input system</li>
+                        <li>Events for subscribing to input actions</li>
+                        <li>Type-safe access to your actions</li>
+                    </ul>
+                    <div class="tip" style="margin-top: 15px;">
+                        <strong>📚 You DON'T need to edit this file!</strong> It's auto-generated. If you change your
+                        Input Actions, just click "Apply" again to regenerate it.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 6: Using Input in Player Script -->
+            <div class="topic">
+                <h2>🔹 Step 5: Integrating Input with Player Script</h2>
+
+                <div class="concept">
+                    <h3>💻 Writing the Code:</h3>
+                    <p>Now we'll use the generated PlayerInputSet class in our Player script!</p>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">Player.cs - Add Input System</div>
+                    <pre><code>using UnityEngine;
+
+public class Player : MonoBehaviour
+{
+    private StateMachine stateMachine;
+    public PlayerIdleState IdleState { get; private set; }
+    public PlayerMoveState MoveState { get; private set; }
+
+    // NEW: Input system variable
+    private PlayerInputSet input;
+
+    // NEW: Store movement input
+    public Vector2 MoveInput { get; private set; }
+
+    private void Awake()
+    {
+        stateMachine = new StateMachine();
+        IdleState = new PlayerIdleState(stateMachine, this, "Idle");
+        MoveState = new PlayerMoveState(stateMachine, this, "Move");
+
+        // NEW: Create input instance
+        input = new PlayerInputSet();
+    }
+
+    // NEW: Enable input when object is enabled
+    private void OnEnable()
+    {
+        input.Enable();
+
+        // Subscribe to movement action
+        input.Player.Movement.performed += ctx => 
+        {
+            MoveInput = ctx.ReadValue<Vector2>();
+        };
+
+        // Reset input when released
+        input.Player.Movement.canceled += ctx => 
+        {
+            MoveInput = Vector2.zero;
+        };
+    }
+
+    // NEW: Disable input when object is disabled
+    private void OnDisable()
+    {
+        input.Disable();
+    }
+
+    private void Start()
+    {
+        stateMachine.Initialize(IdleState);
+    }
+
+    private void Update()
+    {
+        stateMachine.CurrentState.Update();
+    }
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">🔍 Code Breakdown:</h3>
+
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">1️⃣ Creating Input Instance</h4>
+                    <pre><code>private PlayerInputSet input;
+
+private void Awake()
+{
+    input = new PlayerInputSet();
+}</code></pre>
+                    <p><strong>What's happening?</strong></p>
+                    <p>We're creating an instance of the auto-generated PlayerInputSet class, just like we did with
+                        StateMachine!</p>
+                </div>
+
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #4caf50;">2️⃣ OnEnable() - Why Not Awake()?</h4>
+                    <pre><code>private void OnEnable()
+{
+    input.Enable();
+    // ... subscribe to events
+}</code></pre>
+                    <p><strong>Unity Execution Order:</strong></p>
+                    <ol style="margin-left: 20px; line-height: 2; margin-top: 10px;">
+                        <li><strong>Awake():</strong> Called when script instance is loaded</li>
+                        <li><strong>OnEnable():</strong> Called when object is enabled (after Awake)</li>
+                        <li><strong>Start():</strong> Called before first frame</li>
+                    </ol>
+                    <div
+                        style="margin-top: 15px; padding: 15px; background: white; border-left: 4px solid #4caf50; border-radius: 5px;">
+                        <strong>Why OnEnable for input?</strong>
+                        <ul style="margin-top: 10px;">
+                            <li>We assign <code>input</code> in Awake()</li>
+                            <li>We enable <code>input</code> in OnEnable() - guarantees it's assigned first!</li>
+                            <li>If player respawns, OnEnable() automatically re-enables input</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #ff9800;">3️⃣ OnDisable() - Cleanup</h4>
+                    <pre><code>private void OnDisable()
+{
+    input.Disable();
+}</code></pre>
+                    <p><strong>Why disable input?</strong></p>
+                    <ul style="margin-top: 10px;">
+                        <li>If player dies and GameObject is disabled, input stops working</li>
+                        <li>Prevents trying to move a dead character</li>
+                        <li>Good practice to clean up resources</li>
+                    </ul>
+                </div>
+
+                <div style="background: #f0f4ff; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea;">4️⃣ Subscribing to Input Events</h4>
+                    <pre><code>input.Player.Movement.performed += ctx => 
+{
+    MoveInput = ctx.ReadValue<Vector2>();
+};</code></pre>
+                    <p><strong>Breaking it down:</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px; line-height: 1.8;">
+                        <li><code>input</code> - Our PlayerInputSet instance</li>
+                        <li><code>.Player</code> - The "Player" action map we created</li>
+                        <li><code>.Movement</code> - The "Movement" action</li>
+                        <li><code>.performed</code> - When the action is actively being performed</li>
+                        <li><code>+=</code> - Subscribe to the event</li>
+                        <li><code>ctx =></code> - Lambda expression (ctx is short for "context")</li>
+                        <li><code>ctx.ReadValue<Vector2>()</code> - Read the Vector2 value from the input</li>
+                    </ul>
+                    <div class="tip" style="margin-top: 15px;">
+                        <strong>Think of it like this:</strong> "When Movement is performed, read the Vector2 value and
+                        store it in MoveInput."
+                    </div>
+                </div>
+
+                <div style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #4caf50;">5️⃣ Three Event Types</h4>
+                    <table style="margin-top: 15px;">
+                        <tr>
+                            <th>Event</th>
+                            <th>When It Triggers</th>
+                            <th>Use Case</th>
+                        </tr>
+                        <tr>
+                            <td><strong>.started</strong></td>
+                            <td>Button just pressed (first frame)</td>
+                            <td>Quick tap detection</td>
+                        </tr>
+                        <tr>
+                            <td><strong>.performed</strong></td>
+                            <td>Button held or fully pressed</td>
+                            <td>✅ Movement, continuous actions</td>
+                        </tr>
+                        <tr>
+                            <td><strong>.canceled</strong></td>
+                            <td>Button released</td>
+                            <td>✅ Reset input to zero</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #ff9800;">6️⃣ Storing Input Value</h4>
+                    <pre><code>public Vector2 MoveInput { get; private set; }</code></pre>
+                    <p><strong>Why store it?</strong></p>
+                    <ul style="margin-top: 10px;">
+                        <li>We can't use the context (<code>ctx</code>) outside the callback</li>
+                        <li>States need to access input values in their Update() methods</li>
+                        <li>Using <code>{ get; private set; }</code> for encapsulation</li>
+                        <li>Other scripts can READ MoveInput, but only Player can CHANGE it</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 7: Testing Input -->
+            <div class="topic">
+                <h2>🔹 Step 6: Testing the Input System</h2>
+
+                <div class="concept">
+                    <h3>🧪 Let's See It Work!</h3>
+                    <p>Before we integrate with states, let's verify the input is working.</p>
+                </div>
+
+                <h3>Option 1: Debug Log (Temporary)</h3>
+                <div class="code-example">
+                    <div class="code-header">Player.cs - Test with Debug.Log</div>
+                    <pre><code>private void OnEnable()
+{
+    input.Enable();
+
+    input.Player.Movement.performed += ctx => 
+    {
+        MoveInput = ctx.ReadValue<Vector2>();
+        Debug.Log("Movement Input: " + MoveInput);  // Temporary test
+    };
+
+    input.Player.Movement.canceled += ctx => 
+    {
+        MoveInput = Vector2.zero;
+        Debug.Log("Movement Canceled");  // Temporary test
+    };
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">Option 2: Inspector View (Better)</h3>
+                <div class="code-example">
+                    <div class="code-header">Player.cs - Make MoveInput Visible</div>
+                    <pre><code>// Temporarily make it public to see in Inspector
+public Vector2 MoveInput;
+
+private void OnEnable()
+{
+    input.Enable();
+
+    input.Player.Movement.performed += ctx => 
+    {
+        MoveInput = ctx.ReadValue<Vector2>();
+    };
+
+    input.Player.Movement.canceled += ctx => 
+    {
+        MoveInput = Vector2.zero;
+    };
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">✅ Expected Results:</h3>
+                <div
+                    style="background: #e8f5e9; padding: 20px; border-radius: 10px; margin: 20px 0; border: 2px solid #4caf50;">
+                    <h4 style="color: #4caf50;">🎮 Test Each Direction:</h4>
+                    <table>
+                        <tr>
+                            <th>Press Key</th>
+                            <th>MoveInput Value</th>
+                        </tr>
+                        <tr>
+                            <td><strong>W (Up)</strong></td>
+                            <td>(0, 1)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>S (Down)</strong></td>
+                            <td>(0, -1)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>A (Left)</strong></td>
+                            <td>(-1, 0)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>D (Right)</strong></td>
+                            <td>(1, 0)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>W + D (Diagonal)</strong></td>
+                            <td>(1, 1) - Thanks to Digital mode!</td>
+                        </tr>
+                        <tr>
+                            <td><strong>No keys</strong></td>
+                            <td>(0, 0)</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <div class="tip">
+                    <strong>✅ If you see these values, your input system is working perfectly!</strong>
+                </div>
+            </div>
+
+            <!-- Section 8: Integrating with States -->
+            <div class="topic">
+                <h2>🔹 Step 7: Using Input in States</h2>
+
+                <div class="concept">
+                    <h3>🔗 Connecting Input to State Transitions:</h3>
+                    <p>Now that input is working, let's use it to trigger state transitions!</p>
+                </div>
+
+                <h3>Update IdleState:</h3>
+                <div class="code-example">
+                    <div class="code-header">PlayerIdleState.cs - Use Input for Transition</div>
+                    <pre><code>using UnityEngine;
+
+public class PlayerIdleState : EntityState
+{
+    public PlayerIdleState(StateMachine stateMachine, Player player, string stateName) 
+        : base(stateMachine, player, stateName)
+    {
+    }
+
+    public override void Enter()
+    {
+        base.Enter();
+    }
+
+    public override void Update()
+    {
+        base.Update();
+
+        // NEW: Check if player is trying to move
+        if (player.MoveInput.x != 0)
+        {
+            stateMachine.ChangeState(player.MoveState);
+        }
+    }
+
+    public override void Exit()
+    {
+        base.Exit();
+    }
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">Update MoveState:</h3>
+                <div class="code-example">
+                    <div class="code-header">PlayerMoveState.cs - Use Input for Transition</div>
+                    <pre><code>using UnityEngine;
+
+public class PlayerMoveState : EntityState
+{
+    public PlayerMoveState(StateMachine stateMachine, Player player, string stateName) 
+        : base(stateMachine, player, stateName)
+    {
+    }
+
+    public override void Enter()
+    {
+        base.Enter();
+    }
+
+    public override void Update()
+    {
+        base.Update();
+
+        // NEW: Check if player stopped moving
+        if (player.MoveInput.x == 0)
+        {
+            stateMachine.ChangeState(player.IdleState);
+        }
+
+        // TODO: In next lesson, we'll add actual movement here!
+        // Something like: rb.linearVelocity = new Vector2(MoveInput.x * moveSpeed, rb.linearVelocity.y);
+    }
+
+    public override void Exit()
+    {
+        base.Exit();
+    }
+}</code></pre>
+                </div>
+
+                <div class="key-points">
+                    <h4>💡 What's Happening Now:</h4>
+                    <ul>
+                        <li><strong>In IdleState:</strong> If you press A or D, transitions to MoveState</li>
+                        <li><strong>In MoveState:</strong> If you release the key (x == 0), transitions to IdleState
+                        </li>
+                        <li><strong>No more hardcoded keys!</strong> We're using the Input System's values</li>
+                        <li><strong>Ready for movement:</strong> Next lesson we'll make the character actually move</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 9: Final Player Script -->
+            <div class="topic">
+                <h2>🔹 Final Player.cs Code</h2>
+
+                <div class="code-example">
+                    <div class="code-header">Player.cs - Complete with Input System</div>
+                    <pre><code>using UnityEngine;
+
+public class Player : MonoBehaviour
+{
+    private StateMachine stateMachine;
+    public PlayerIdleState IdleState { get; private set; }
+    public PlayerMoveState MoveState { get; private set; }
+
+    private PlayerInputSet input;
+    public Vector2 MoveInput { get; private set; }
+
+    private void Awake()
+    {
+        stateMachine = new StateMachine();
+        IdleState = new PlayerIdleState(stateMachine, this, "Idle");
+        MoveState = new PlayerMoveState(stateMachine, this, "Move");
+
+        input = new PlayerInputSet();
+    }
+
+    private void OnEnable()
+    {
+        input.Enable();
+
+        input.Player.Movement.performed += ctx => 
+        {
+            MoveInput = ctx.ReadValue<Vector2>();
+        };
+
+        input.Player.Movement.canceled += ctx => 
+        {
+            MoveInput = Vector2.zero;
+        };
+    }
+
+    private void OnDisable()
+    {
+        input.Disable();
+    }
+
+    private void Start()
+    {
+        stateMachine.Initialize(IdleState);
+    }
+
+    private void Update()
+    {
+        stateMachine.CurrentState.Update();
+    }
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- Section 10: What's Next -->
+            <div class="topic">
+                <h2>🔹 What We've Accomplished</h2>
+
+                <div
+                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 15px; margin: 25px 0; color: white;">
+                    <h3 style="color: white; text-align: center; margin-bottom: 25px;">🎉 Setup Phase Complete!</h3>
+
+                    <div
+                        style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                        <h4 style="color: white;">✅ What You've Built:</h4>
+                        <ul style="line-height: 1.8;">
+                            <li>✅ Finite State Machine foundation</li>
+                            <li>✅ EntityState, StateMachine, Player scripts</li>
+                            <li>✅ PlayerIdleState and PlayerMoveState</li>
+                            <li>✅ Unity's New Input System configured</li>
+                            <li>✅ Input-based state transitions working</li>
+                            <li>✅ Professional, scalable architecture</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+                        <h4 style="color: white;">🚀 What's Next:</h4>
+                        <ul style="line-height: 1.8;">
+                            <li>Add Rigidbody2D component</li>
+                            <li>Add Animator component</li>
+                            <li>Make the character ACTUALLY MOVE!</li>
+                            <li>Add jump mechanics</li>
+                            <li>Connect animations to states</li>
+                            <li>Build more complex abilities</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="key-points">
+                    <h4>💬 "This Is What Tool Sharpening Feels Like!"</h4>
+                    <p>The hardest, most "boring" part is done! You've built a solid foundation with:</p>
+                    <ul>
+                        <li>Professional state machine architecture</li>
+                        <li>Modern input system</li>
+                        <li>Clean, scalable code structure</li>
+                    </ul>
+                    <p style="margin-top: 15px;"><strong>From now on, development gets FUN!</strong> You'll be adding
+                        features to this solid foundation, and everything will come together quickly!</p>
+                </div>
+            </div>
+
+            <!-- Section 11: Practice Challenges -->
+            <div class="topic"
+                style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px;">
+                <h2 style="color: #667eea;">📝 Practice Challenges</h2>
+
+                <h3>🎯 Challenge 1: Add Jump Input</h3>
+                <div class="concept">
+                    <p>Add a Jump action to your Input Actions:</p>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>Open PlayerInputSet asset</li>
+                        <li>Add new Action: "Jump"</li>
+                        <li>Action Type: Button</li>
+                        <li>Add binding: Spacebar</li>
+                        <li>Generate C# class again</li>
+                        <li>In Player.cs, add: <code>public bool JumpInput { get; private set; }</code></li>
+                        <li>Subscribe to jump.started and jump.canceled events</li>
+                        <li>Test: Log when jump is pressed!</li>
+                    </ol>
+                </div>
+
+                <h3 style="margin-top: 30px;">🎯 Challenge 2: Add Arrow Keys Alternative</h3>
+                <div class="concept">
+                    <p>Add arrow keys as alternative movement controls:</p>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>In Movement action, add another "Up/Down/Left/Right Composite"</li>
+                        <li>Configure: Up=↑, Down=↓, Left=←, Right=→</li>
+                        <li>Test: Both WASD and arrows should work!</li>
+                    </ol>
+                </div>
+
+                <h3 style="margin-top: 30px;">🎯 Challenge 3: Dash Input</h3>
+                <div class="concept">
+                    <p>Create a Dash action (we'll use it later):</p>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>Add "Dash" action (Button type)</li>
+                        <li>Bind to Left Shift key</li>
+                        <li>Add <code>public bool DashInput { get; private set; }</code> to Player</li>
+                        <li>Subscribe to dash events</li>
+                        <li>Bonus: Add a cooldown check!</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Section 12: Troubleshooting -->
+            <div class="topic">
+                <h2>🔹 Common Issues & Solutions</h2>
+
+                <table>
+                    <tr>
+                        <th>Problem</th>
+                        <th>Solution</th>
+                    </tr>
+                    <tr>
+                        <td>Input Actions window won't open</td>
+                        <td>Make sure "Both" is selected in Project Settings → Player → Active Input Handling</td>
+                    </tr>
+                    <tr>
+                        <td>PlayerInputSet class not found</td>
+                        <td>Check "Generate C# Class" box and click Apply. Wait for Unity to recompile.</td>
+                    </tr>
+                    <tr>
+                        <td>input.Player doesn't exist</td>
+                        <td>Make sure your Action Map is named "Player" (case-sensitive!)</td>
+                    </tr>
+                    <tr>
+                        <td>MoveInput always (0, 0)</td>
+                        <td>Make sure you called input.Enable() in OnEnable()</td>
+                    </tr>
+                    <tr>
+                        <td>Diagonal movement gives 0.7 values</td>
+                        <td>Change Composite Mode from "Digital Normalized" to "Digital"</td>
+                    </tr>
+                    <tr>
+                        <td>States not transitioning</td>
+                        <td>Check that MoveInput has { get; private set; } and is accessible from states</td>
+                    </tr>
+                    <tr>
+                        <td>"PlayerInput already exists" error</td>
+                        <td>Rename to PlayerInputSet - avoid conflict with Unity's PlayerInput component</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Navigation -->
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #667eea; text-align: center;">
+                <h3 style="color: #667eea; margin-bottom: 20px;">🎮 Input System Ready!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You now have Unity's modern Input System fully
+                    configured and working!</p>
+                <p style="margin-bottom: 25px;">Next lesson: We'll add Rigidbody2D and make your character ACTUALLY
+                    MOVE!</p>
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson3.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        ← Lesson 3: State Structure
+                    </a>
+                    <a href="lesson5.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Next: Character Movement →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity RPG Game Course - The Ultimate Guide to Creating an RPG Game in Unity 6</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #667eea;">Module 3: Advanced RPG Development 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Lesson 2: Item Information and Object Viewing - Use Unity ScriptableObjects to define grabbable puzzle items and move them into a first-person viewer.">
+    <meta name="keywords"
+        content="Unity ScriptableObject, Unity item data, Unity grabbable object, Unity coroutine, puzzle escape game">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#5c6bc0">
+    <title>Lesson 2: Item Information & Object Viewing | Puzzle Escape Game</title>
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🧩 Puzzle Escape Game</h1>
+            <p>Lesson 2: Item Information &amp; Object Viewing</p>
+        </header>
+
+        <div class="content">
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #5c6bc0 0%, #3949ab 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 What You'll Build</h4>
+                <p style="color: rgba(255,255,255,0.92);">A data-driven item system that describes whether an object
+                    can be grabbed, stores its voice clip and subtitle text, and begins moving a selected object into
+                    a viewer in front of the player camera.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 1. Create the Item ScriptableObject</h2>
+                <p>Item information belongs in a data asset rather than inside every scene object. A
+                    <strong>ScriptableObject</strong> lets you create a separate item asset for a radio, marker,
+                    key, or any other puzzle object.</p>
+                <div class="example">
+                    <div class="example-header">Item.cs</div>
+                    <code><span class="keyword">using</span> UnityEngine;<br>
+<br>
+[CreateAssetMenu(fileName = <span class="string">"New Item"</span>, menuName = <span class="string">"Puzzle Escape/Item"</span>)]<br>
+<span class="keyword">public class</span> Item : ScriptableObject<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public bool</span> isGrabbable;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> AudioClip voiceClip;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;[TextArea(<span class="number">3</span>, <span class="number">4</span>)]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public string</span> subtitle;<br>
+}</code>
+                </div>
+                <p>The <code>[TextArea(3, 4)]</code> attribute gives the subtitle field a multiline editor. The first
+                    number controls the minimum visible lines and the second controls the maximum visible lines.</p>
+                <ol style="margin-left: 20px;">
+                    <li>Create a <strong>Scripts</strong> folder if you do not already have one.</li>
+                    <li>Create a C# script named <strong>Item</strong>, replace its contents with the code above, and
+                        save it.</li>
+                    <li>In the Project window, create an <strong>Items</strong> or
+                        <strong>Interactable Items</strong> folder.</li>
+                    <li>Right-click that folder and choose <strong>Create → Puzzle Escape → Item</strong>.</li>
+                    <li>Name the asset <strong>Marker Item</strong>, enable <strong>Is Grabbable</strong>, then assign
+                        its audio clip and subtitle.</li>
+                </ol>
+                <div class="tip"><strong>Why use an asset?</strong> The scene object stores a reference to its item
+                    data, while the Item asset stores the reusable information. This keeps scene objects small and
+                    makes it easy to reuse or update item details.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 2. Connect Item Data to Interactable</h2>
+                <p>Add an Item field to the Interactable component from Lesson 1. This gives each object its own
+                    description and behavior without creating a different script for every prop.</p>
+                <div class="example">
+                    <div class="example-header">Interactable.cs</div>
+                    <code><span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> Interactable : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> Item item;<br>
+}</code>
+                </div>
+                <ol style="margin-left: 20px;">
+                    <li>Select the scene object, such as the marker.</li>
+                    <li>Confirm it has a collider and the <strong>Interactable</strong> component.</li>
+                    <li>Drag <strong>Marker Item</strong> into the Interactable component's
+                        <strong>Item</strong> field.</li>
+                </ol>
+                <div class="key-points">
+                    <h4>✅ Check the Inspector</h4>
+                    <p>When the marker is selected, the Interactable component should show its assigned Item asset.
+                        If the field is empty, the player can detect the object but cannot read its item settings.</p>
+                </div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 3. Start Viewing a Grabbable Item</h2>
+                <p>When the player clicks an interactable object, save its original transform and move it toward an
+                    <strong>Object Viewer</strong> placed in front of the camera.</p>
+                <div class="example">
+                    <div class="example-header">PlayerInteraction.cs — Viewing Setup</div>
+                    <code><span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> PlayerInteraction : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private</span> Camera playerCamera;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private</span> Interactable currentInteractable;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private</span> Vector3 originPosition;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private</span> Quaternion originRotation;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private bool</span> isViewing;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> rayDistance = <span class="number">2f</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> Transform objectViewer;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private void</span> Start()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;playerCamera = Camera.main;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private void</span> Update()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;CheckInteractable();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private void</span> CheckInteractable()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Ray ray = playerCamera.ViewportPointToRay(<span class="keyword">new</span> Vector3(<span class="number">0.5f</span>, <span class="number">0.5f</span>, <span class="number">0f</span>));<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (Physics.Raycast(ray, <span class="keyword">out</span> RaycastHit hit, rayDistance))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;currentInteractable = hit.collider.GetComponent&lt;Interactable&gt;();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (currentInteractable != <span class="keyword">null</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp; Input.GetMouseButtonDown(<span class="number">0</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp; currentInteractable.item != <span class="keyword">null</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp; currentInteractable.item.isGrabbable)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;originPosition = currentInteractable.transform.position;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;originRotation = currentInteractable.transform.rotation;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;isViewing = <span class="keyword">true</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;StartCoroutine(MoveObject(currentInteractable, objectViewer.position));<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}</code>
+                </div>
+                <div class="tip"><strong>Important:</strong> The null checks prevent a click from causing a
+                    NullReferenceException when an interactable has not been assigned an Item asset yet.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 4. Move the Object Smoothly</h2>
+                <p>Add this coroutine inside <strong>PlayerInteraction</strong>. It gradually moves the object over
+                    one second instead of teleporting it immediately.</p>
+                <div class="example">
+                    <div class="example-header">PlayerInteraction.cs — MoveObject Coroutine</div>
+                    <code><span class="keyword">private</span> System.Collections.IEnumerator MoveObject(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Interactable interactable, Vector3 targetPosition)<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> timer = <span class="number">0f</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Vector3 startPosition = interactable.transform.position;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> (timer &lt; <span class="number">1f</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;timer += Time.deltaTime;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;interactable.transform.position = Vector3.Lerp(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;startPosition, targetPosition, timer);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">yield return</span> <span class="keyword">null</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;interactable.transform.position = targetPosition;<br>
+}</code>
+                </div>
+                <p>To create the viewer, add an empty GameObject as a child of the player camera, move it slightly in
+                    front of the camera, and drag it into the <strong>Object Viewer</strong> field on
+                    PlayerInteraction.</p>
+                <div class="key-points">
+                    <h4>🔍 Why save the original transform?</h4>
+                    <p>The original position and rotation are needed when you later add a close-view action. The next
+                        interaction lesson can use those values to return the item to its place after inspection.</p>
+                </div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 5. Test the Item Workflow</h2>
+                <ol style="margin-left: 20px;">
+                    <li>Assign the Item asset to the marker's Interactable component.</li>
+                    <li>Enable <strong>Is Grabbable</strong> on the Item asset.</li>
+                    <li>Place the Object Viewer in front of the player camera and assign it to Player Interaction.</li>
+                    <li>Press Play, aim at the marker, and click the left mouse button.</li>
+                    <li>Confirm the marker moves toward the viewer.</li>
+                </ol>
+                <div class="tip"><strong>If nothing moves:</strong> Verify that the object has a collider, the
+                    Interactable component has an Item asset, Is Grabbable is enabled, Object Viewer is assigned, and
+                    the ray distance reaches the object.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 6. Practice Challenge</h2>
+                <div class="concept">
+                    <h3>🎮 Prepare for the Next Lesson</h3>
+                    <ul>
+                        <li>Create a second Item asset for a radio with different subtitle text and audio.</li>
+                        <li>Make the radio non-grabbable and confirm clicking it does not move it.</li>
+                        <li>Experiment with the viewer's position until the object is easy to see.</li>
+                        <li>Use the saved origin position and rotation to plan a return-to-scene action.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #5c6bc0; text-align: center;">
+                <h3 style="color: #5c6bc0; margin-bottom: 20px;">🎉 Great Work!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">Your objects now have reusable data and a first
+                    object-viewing workflow.</p>
+                <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson1.html" class="btn"
+                        style="text-decoration: none; display: inline-block; padding: 15px 30px; background: #78909c; color: white; border-radius: 8px; font-weight: bold;">
+                        ← Previous Lesson
+                    </a>
+                    <a href="../../pages/puzzle-escape-game.html" class="btn"
+                        style="text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #5c6bc0 0%, #3949ab 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Back to Module
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity Puzzle Escape Game Module - Build Interactive 3D Games</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #5c6bc0;">Module 5: Puzzle Escape Game 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>
