@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Lesson 5: Item Images and Visual Clues - Display paper clues and item images in the Canvas of a Unity puzzle escape game.">
+    <meta name="keywords"
+        content="Unity UI Image, Unity sprite, Unity item image, Unity visual clue, puzzle escape game, Canvas">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#5c6bc0">
+    <title>Lesson 5: Item Images &amp; Visual Clues | Puzzle Escape Game</title>
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🧩 Puzzle Escape Game</h1>
+            <p>Lesson 5: Item Images &amp; Visual Clues</p>
+        </header>
+
+        <div class="content">
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #5c6bc0 0%, #3949ab 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 What You'll Build</h4>
+                <p style="color: rgba(255,255,255,0.92);">A visual-clue system for inspection items. When the player
+                    examines a paper or another clue object, its image appears in the Canvas alongside the voice and
+                    subtitle.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 1. Create a Paper Clue</h2>
+                <p>Start with a simple 3D paper object that can be inspected like the other puzzle props.</p>
+                <ol style="margin-left: 20px;">
+                    <li>Create a basic 3D object, such as a cube, and rename it
+                        <strong>Paper Info 1</strong>.</li>
+                    <li>Give it a thin paper-like scale, for example <strong>0.5, 0.21, 0.5</strong>, then resize it
+                        until it fits naturally in the scene.</li>
+                    <li>Create a new material named <strong>Paper Info 1</strong>.</li>
+                    <li>Assign the paper texture to the material's <strong>Albedo</strong> property.</li>
+                    <li>Apply the material to the paper object and position it where the player can see it.</li>
+                    <li>Attach a collider and the <strong>Interactable</strong> component.</li>
+                </ol>
+                <div class="tip"><strong>Raycast tip:</strong> If the player cannot select the paper, check whether a
+                    larger chair, table, or hidden box collider is in front of it. Move or resize the blocking
+                    collider so the paper is the first object hit by the camera ray.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 2. Add an Image to the Item Data</h2>
+                <p>Extend the Item ScriptableObject from Lesson 2 with an optional Sprite field. Items that do not have
+                    a clue image can leave this field empty.</p>
+                <div class="example">
+                    <div class="example-header">Item.cs</div>
+                    <code><span class="keyword">using</span> UnityEngine;<br>
+<br>
+[CreateAssetMenu(fileName = <span class="string">"New Item"</span>, menuName = <span class="string">"Puzzle Escape/Item"</span>)]<br>
+<span class="keyword">public class</span> Item : ScriptableObject<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public bool</span> isGrabbable;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> AudioClip voiceClip;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;[TextArea(<span class="number">3</span>, <span class="number">4</span>)]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public string</span> subtitle;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> Sprite image;<br>
+}</code>
+                </div>
+                <ol style="margin-left: 20px;">
+                    <li>Select the paper Item asset, or create one named <strong>Paper</strong>.</li>
+                    <li>Assign the paper image to the new <strong>Image</strong> field.</li>
+                    <li>Keep the voice clip and subtitle from Lesson 4, such as:
+                        <em>“I am not crazy. What does that mean? I cannot understand it.”</em></li>
+                    <li>Assign the Paper Item asset to Paper Info 1's Interactable component.</li>
+                </ol>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 3. Add the Interaction Image UI</h2>
+                <div class="concept">
+                    <h3>🖼️ Configure the Canvas</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Inside the Canvas, choose <strong>UI → Image</strong>.</li>
+                        <li>Rename it <strong>Interaction Image</strong>.</li>
+                        <li>Set its size and position so it can sit above or beside the caption text.</li>
+                        <li>Assign a temporary sprite if you want to preview its layout.</li>
+                        <li>Disable the Image component or GameObject at the beginning of the scene.</li>
+                    </ol>
+                </div>
+                <p>The image should not be visible for every interactable. It becomes enabled only when the current
+                    Item contains a Sprite.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 4. Display the Item Sprite</h2>
+                <p>UI Image uses <code>UnityEngine.UI.Image</code>, while the Item asset stores a
+                    <code>UnityEngine.Sprite</code>. Add a method to UIManager to connect the two.</p>
+                <div class="example">
+                    <div class="example-header">UIManager.cs — Set Image</div>
+                    <code><span class="keyword">using</span> UnityEngine.UI;<br>
+<br>
+<span class="keyword">public</span> Image interactionImage;<br>
+<br>
+<span class="keyword">public void</span> SetImage(Sprite sprite)<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;interactionImage.sprite = sprite;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;interactionImage.enabled = <span class="keyword">true</span>;<br>
+}</code>
+                </div>
+                <p>Drag the Interaction Image component into UIManager's <strong>Interaction Image</strong> field.
+                    Assigning the component, rather than only the GameObject, lets the script change both its Sprite
+                    and its enabled state.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 5. Show Only Images That Exist</h2>
+                <p>Not every item has an image. Check for a missing Sprite before calling SetImage.</p>
+                <div class="example">
+                    <div class="example-header">PlayerInteraction.cs — Optional Image</div>
+                    <code><span class="keyword">private void</span> Interact(Item item)<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (item == <span class="keyword">null</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (item.image != <span class="keyword">null</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;UIManager.instance.SetImage(item.image);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;audioPlayer.PlayAudio(item.voiceClip);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;UIManager.instance.SetCaptionText(item.subtitle);<br>
+}</code>
+                </div>
+                <div class="tip"><strong>Why the null check?</strong> Radios, mugs, and keys may only need audio and
+                    text. The check prevents an empty image reference from causing an error or showing stale content.
+                </div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 6. Clear the Caption and Image</h2>
+                <p>When the player finishes viewing an item, clear the previous dialogue and hide the previous image.
+                    Otherwise, the next item may show old information.</p>
+                <div class="example">
+                    <div class="example-header">UIManager.cs — Reset Interaction UI</div>
+                    <code><span class="keyword">public void</span> SetBackImage(<span class="keyword">bool</span> state)<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;backImage.SetActive(state);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (!state)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;interactionImage.enabled = <span class="keyword">false</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SetCaptionText(<span class="string">""</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}</code>
+                </div>
+                <p>Call <code>SetBackImage(false)</code> from <code>FinishView()</code>. This resets the Back UI,
+                    caption, and interaction image together.</p>
+                <div class="key-points">
+                    <h4>✅ Complete Visual Clue Flow</h4>
+                    <p><strong>Inspect item → set Sprite → set caption → play audio → finish view → hide image and
+                        clear caption</strong></p>
+                </div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 7. Test the Paper Clue</h2>
+                <ol style="margin-left: 20px;">
+                    <li>Look at Paper Info 1 and confirm the raycast hits the paper instead of a blocking collider.
+                    </li>
+                    <li>Click the paper and wait for its voice line to play.</li>
+                    <li>Confirm the paper image and caption appear together.</li>
+                    <li>Finish viewing and verify both the image and caption disappear.</li>
+                    <li>Inspect a normal object such as a mug and confirm it does not display the paper image.</li>
+                </ol>
+                <div class="tip"><strong>If the image does not appear:</strong> Check the Item image field, the
+                    Interaction Image reference on UIManager, the Sprite import settings, and whether the UI Image is
+                    enabled only during interaction.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 8. Practice Challenge</h2>
+                <div class="concept">
+                    <h3>🎮 Add More Visual Clues</h3>
+                    <ul>
+                        <li>Create a second paper image containing the mug code <strong>910</strong>.</li>
+                        <li>Add a visual clue to the radio or statue Item asset.</li>
+                        <li>Resize the image and caption so they do not overlap.</li>
+                        <li>Use different clue images to guide the player toward a later password puzzle.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #5c6bc0; text-align: center;">
+                <h3 style="color: #5c6bc0; margin-bottom: 20px;">🎉 Great Work!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">Your interaction system can now reveal voice,
+                    captions, and visual clues for puzzle objects.</p>
+                <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson4.html" class="btn"
+                        style="text-decoration: none; display: inline-block; padding: 15px 30px; background: #78909c; color: white; border-radius: 8px; font-weight: bold;">
+                        ← Previous Lesson
+                    </a>
+                    <a href="../../pages/puzzle-escape-game.html" class="btn"
+                        style="text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #5c6bc0 0%, #3949ab 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Back to Module
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity Puzzle Escape Game Module - Build Interactive 3D Games</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #5c6bc0;">Module 5: Puzzle Escape Game 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

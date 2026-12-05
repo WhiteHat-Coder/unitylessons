@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Lesson 4: Captions and Audio Feedback - Add voice clips and TextMeshPro subtitles to interactive objects in a Unity puzzle escape game.">
+    <meta name="keywords"
+        content="Unity AudioSource, Unity TextMeshPro, Unity subtitles, Unity audio clip, puzzle escape game">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#5c6bc0">
+    <title>Lesson 4: Captions &amp; Audio Feedback | Puzzle Escape Game</title>
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🧩 Puzzle Escape Game</h1>
+            <p>Lesson 4: Captions &amp; Audio Feedback</p>
+        </header>
+
+        <div class="content">
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #5c6bc0 0%, #3949ab 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 What You'll Build</h4>
+                <p style="color: rgba(255,255,255,0.92);">A voice-and-caption interaction flow. When the player
+                    inspects an item, Unity plays its assigned audio clip, displays its subtitle, and waits until the
+                    dialogue has finished before enabling the Back action.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 1. Fix Collider Warnings First</h2>
+                <p>Before testing the new interaction feedback, inspect the Console. A warning can appear when a
+                    collider is affected by a negative scale, such as a hidden box or a parent object with a mirrored
+                    transform.</p>
+                <ol style="margin-left: 20px;">
+                    <li>Find the object mentioned by the warning in the Hierarchy.</li>
+                    <li>Check its Transform scale and its parent scale.</li>
+                    <li>Change an unintended negative scale to a positive value, such as <strong>8</strong>, and lock
+                        the transform if you do not want it changed accidentally.</li>
+                    <li>Play the scene again and confirm the warning no longer appears.</li>
+                </ol>
+                <div class="tip"><strong>Keep the Console clean:</strong> Warnings can hide the actual error that
+                    prevents an audio or UI interaction from working.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 2. Create the Caption UI</h2>
+                <div class="concept">
+                    <h3>📝 Add a TextMeshPro Label</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Inside the Canvas, choose <strong>UI → Text - TextMeshPro</strong>. Import TMP Essentials
+                            if Unity asks.</li>
+                        <li>Rename the object <strong>Caption Text</strong>.</li>
+                        <li>Place it near the bottom or center of the screen and make it wide enough for a sentence.
+                        </li>
+                        <li>Set the font size to approximately <strong>50</strong>, enable bold if desired, and
+                            choose a readable color.</li>
+                        <li>Clear the default text so the caption starts empty.</li>
+                    </ol>
+                </div>
+                <p>You can use the default TextMeshPro font or create a font asset from an imported font. Select the
+                    font in the Project window, choose <strong>Create → TextMeshPro → Font Asset</strong>, and then
+                    assign the generated asset to Caption Text.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 3. Create the AudioPlayer</h2>
+                <p>The AudioPlayer keeps audio playback in one small component. Add an AudioSource to the player and
+                    let the script retrieve it automatically.</p>
+                <div class="example">
+                    <div class="example-header">AudioPlayer.cs</div>
+                    <code><span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> AudioPlayer : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private</span> AudioSource audioSource;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private void</span> Awake()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;audioSource = GetComponent&lt;AudioSource&gt;();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public void</span> PlayAudio(AudioClip clip)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (clip != <span class="keyword">null</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;audioSource.PlayOneShot(clip);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}</code>
+                </div>
+                <ol style="margin-left: 20px;">
+                    <li>Add an <strong>AudioSource</strong> component to the player.</li>
+                    <li>Create <strong>AudioPlayer.cs</strong> and attach it to the same player.</li>
+                    <li>Assign each object's voice recording to its Item asset from Lesson 2.</li>
+                </ol>
+                <div class="tip"><strong>Why PlayOneShot?</strong> It plays a clip without replacing the AudioSource's
+                    normal clip and is convenient for short interaction voice lines.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 4. Display Captions from UIManager</h2>
+                <p>Let the UIManager own the TextMeshPro reference and expose a small method for changing the
+                    caption.</p>
+                <div class="example">
+                    <div class="example-header">UIManager.cs</div>
+                    <code><span class="keyword">using</span> TMPro;<br>
+<span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> UIManager : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> TextMeshProUGUI captionText;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public void</span> SetCaptionText(<span class="keyword">string</span> text)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;captionText.text = text;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}</code>
+                </div>
+                <p>Drag <strong>Caption Text</strong> into the UIManager's Caption Text field. The
+                    <code>TextMeshProUGUI</code> type is the correct type for a TextMeshPro component inside a Canvas.
+                </p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 5. Play the Item Voice and Caption</h2>
+                <p>Add an interaction method to PlayerInteraction. It receives the item data, plays the audio clip,
+                    and displays the subtitle from the same asset.</p>
+                <div class="example">
+                    <div class="example-header">PlayerInteraction.cs — Interact</div>
+                    <code><span class="keyword">private</span> AudioPlayer audioPlayer;<br>
+<br>
+<span class="keyword">private void</span> Awake()<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;audioPlayer = GetComponent&lt;AudioPlayer&gt;();<br>
+}<br>
+<br>
+<span class="keyword">private void</span> Interact(Item item)<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (item == <span class="keyword">null</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;audioPlayer.PlayAudio(item.voiceClip);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;UIManager.instance.SetCaptionText(item.subtitle);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Invoke(nameof(EnableFinishView),<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(item.voiceClip == <span class="keyword">null</span> ? <span class="number">0f</span> : item.voiceClip.length) + <span class="number">0.5f</span>);<br>
+}</code>
+                </div>
+                <p>Call <code>Interact(currentInteractable.item)</code> after the item reaches the Object Viewer.
+                    Waiting for the clip length plus a small buffer prevents the player from leaving before the
+                    spoken line has finished.</p>
+                <div class="key-points">
+                    <h4>✅ Item Data Flow</h4>
+                    <p><strong>Item asset → voiceClip → AudioPlayer</strong><br>
+                        <strong>Item asset → subtitle → UIManager → Caption Text</strong>
+                    </p>
+                </div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 6. Connect and Test</h2>
+                <ol style="margin-left: 20px;">
+                    <li>Assign Caption Text to UIManager.</li>
+                    <li>Attach AudioSource and AudioPlayer to the player.</li>
+                    <li>Assign a voice clip and subtitle to an Item asset.</li>
+                    <li>Assign that Item to the object's Interactable component.</li>
+                    <li>Inspect the object and confirm the voice plays and its caption appears.</li>
+                    <li>Try to finish immediately. The Back action should remain unavailable until the clip plus the
+                        buffer time has elapsed.</li>
+                </ol>
+                <div class="tip"><strong>If there is no sound:</strong> Check the AudioSource volume, the AudioListener
+                    on the camera, the assigned Item asset, and whether the voice clip is imported correctly.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 7. Practice Challenge</h2>
+                <div class="concept">
+                    <h3>🎮 Give Objects a Voice</h3>
+                    <ul>
+                        <li>Create voice and subtitle data for the radio, battery, mug, generator, and white key.</li>
+                        <li>Use a red TextMeshPro color or rich-text tag for an emergency warning line.</li>
+                        <li>Clear the caption after the player finishes viewing an object.</li>
+                        <li>Prepare a special item line that reveals a code or clue for a later puzzle.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #5c6bc0; text-align: center;">
+                <h3 style="color: #5c6bc0; margin-bottom: 20px;">🎉 Great Work!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">Your puzzle objects now speak and show captions
+                    while the player inspects them.</p>
+                <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson3.html" class="btn"
+                        style="text-decoration: none; display: inline-block; padding: 15px 30px; background: #78909c; color: white; border-radius: 8px; font-weight: bold;">
+                        ← Previous Lesson
+                    </a>
+                    <a href="../../pages/puzzle-escape-game.html" class="btn"
+                        style="text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #5c6bc0 0%, #3949ab 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Back to Module
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity Puzzle Escape Game Module - Build Interactive 3D Games</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #5c6bc0;">Module 5: Puzzle Escape Game 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

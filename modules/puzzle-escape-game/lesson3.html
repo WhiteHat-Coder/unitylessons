@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Lesson 3: View, Rotate and Return Items - Finish the Unity puzzle escape game inspection flow with mouse rotation, UnityEvents and a Back button.">
+    <meta name="keywords"
+        content="Unity object rotation, Unity UnityEvent, Unity inspect item, Unity puzzle game, first person controller">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#5c6bc0">
+    <title>Lesson 3: View, Rotate &amp; Return Items | Puzzle Escape Game</title>
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🧩 Puzzle Escape Game</h1>
+            <p>Lesson 3: View, Rotate &amp; Return Items</p>
+        </header>
+
+        <div class="content">
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #5c6bc0 0%, #3949ab 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 What You'll Build</h4>
+                <p style="color: rgba(255,255,255,0.92);">A complete inspection loop: click a grabbable object,
+                    move it into the viewer, rotate it with the left mouse button, and return it to its original
+                    location with the right mouse button or a Back button.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 1. Add Rotation Controls</h2>
+                <p>While an item is being viewed, use the mouse axes to rotate it. The player should only rotate a
+                    grabbable item while the left mouse button is held.</p>
+                <div class="example">
+                    <div class="example-header">PlayerInteraction.cs — RotateObject</div>
+                    <code><span class="keyword">public float</span> rotateSpeed = <span class="number">200f</span>;<br>
+<br>
+<span class="keyword">private void</span> RotateObject()<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> mouseX = Input.GetAxis(<span class="string">"Mouse X"</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> mouseY = Input.GetAxis(<span class="string">"Mouse Y"</span>);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;currentInteractable.transform.Rotate(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;playerCamera.transform.up,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;-mouseX * rotateSpeed * Time.deltaTime,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Space.World);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;currentInteractable.transform.Rotate(<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;playerCamera.transform.right,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;mouseY * rotateSpeed * Time.deltaTime,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Space.World);<br>
+}</code>
+                </div>
+                <p>Using <code>Time.deltaTime</code> keeps the rotation consistent across different frame rates.
+                    Adjust <code>rotateSpeed</code> in the Inspector; <strong>200</strong> is a useful starting value.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 2. Lock Player Movement While Viewing</h2>
+                <p>When an item is in the viewer, the first-person controller should stop moving the player. Add a
+                    UnityEvent that can be configured from the Inspector.</p>
+                <div class="example">
+                    <div class="example-header">PlayerInteraction.cs — View Events</div>
+                    <code><span class="keyword">using</span> UnityEngine.Events;<br>
+<br>
+[HideInInspector]<br>
+<span class="keyword">public bool</span> isViewing;<br>
+<span class="keyword">public</span> UnityEvent onView;<br>
+<span class="keyword">public</span> UnityEvent onFinishView;<br>
+<br>
+<span class="keyword">private void</span> BeginView()<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;isViewing = <span class="keyword">true</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;onView.Invoke();<br>
+}<br>
+<br>
+<span class="keyword">private void</span> FinishView()<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;isViewing = <span class="keyword">false</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;onFinishView.Invoke();<br>
+}</code>
+                </div>
+                <ol style="margin-left: 20px;">
+                    <li>Drag the player object into <strong>On View</strong> on PlayerInteraction.</li>
+                    <li>Choose the first-person controller's boolean property, such as
+                        <strong>FirstPersonController → Enabled</strong>, and set it to <strong>false</strong>.</li>
+                    <li>On <strong>On Finish View</strong>, add the same component and set
+                        <strong>Enabled</strong> to <strong>true</strong>.</li>
+                </ol>
+                <div class="tip"><strong>Why use UnityEvents?</strong> The interaction script does not need to know
+                    the exact movement-controller type. You can connect or replace the controller from the Inspector.
+                </div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 3. Add the Back Button UI</h2>
+                <div class="concept">
+                    <h3>🖼️ Build the UI</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Inside the Canvas, create a UI Image named <strong>Back Image</strong>.</li>
+                        <li>Add a TextMeshPro UI label as a child and set its text to <strong>Back</strong>.</li>
+                        <li>Position the button where it is easy to reach without covering the item.</li>
+                        <li>Disable Back Image at the start of the scene.</li>
+                    </ol>
+                </div>
+                <div class="example">
+                    <div class="example-header">UIManager.cs — Back Image</div>
+                    <code><span class="keyword">public</span> GameObject backImage;<br>
+<br>
+<span class="keyword">public void</span> SetBackImage(<span class="keyword">bool</span> state)<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;backImage.SetActive(state);<br>
+}</code>
+                </div>
+                <p>When the item finishes moving into the viewer, call
+                    <code>UIManager.instance.SetBackImage(true)</code>. When viewing ends, call it with
+                    <code>false</code>.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 4. Finish the Viewing Flow</h2>
+                <p>The viewing flow should not finish while the object is still moving. Once it is ready, enable the
+                    Back button and allow the player to rotate or return the item.</p>
+                <div class="example">
+                    <div class="example-header">PlayerInteraction.cs — View Completion</div>
+                    <code><span class="keyword">private bool</span> canFinishView;<br>
+<br>
+<span class="keyword">private void</span> EnableFinishView()<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;canFinishView = <span class="keyword">true</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;UIManager.instance.SetBackImage(<span class="keyword">true</span>);<br>
+}<br>
+<br>
+<span class="keyword">private void</span> FinishView()<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (currentInteractable.isMoving)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;canFinishView = <span class="keyword">false</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;isViewing = <span class="keyword">false</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;UIManager.instance.SetBackImage(<span class="keyword">false</span>);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;currentInteractable.transform.rotation = originRotation;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;StartCoroutine(MoveObject(currentInteractable, originPosition));<br>
+&nbsp;&nbsp;&nbsp;&nbsp;onFinishView.Invoke();<br>
+}</code>
+                </div>
+                <p>Call <code>EnableFinishView</code> after the move coroutine completes. In
+                    <code>Update</code>, check the right mouse button:</p>
+                <div class="example">
+                    <div class="example-header">PlayerInteraction.cs — Input Checks</div>
+                    <code><span class="keyword">private void</span> Update()<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;CheckInteractable();<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (!isViewing)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (currentInteractable.item.isGrabbable<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&amp;&amp; Input.GetMouseButton(<span class="number">0</span>))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;RotateObject();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (canFinishView &amp;&amp; Input.GetMouseButtonDown(<span class="number">1</span>))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FinishView();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}</code>
+                </div>
+                <div class="tip"><strong>Input reminder:</strong> Mouse button <strong>0</strong> is left-click and
+                    mouse button <strong>1</strong> is right-click.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 5. Connect and Test</h2>
+                <ol style="margin-left: 20px;">
+                    <li>Assign <strong>Back Image</strong> to UIManager's Back Image field.</li>
+                    <li>Confirm Back Image is disabled before entering Play mode.</li>
+                    <li>Assign the On View and On Finish View UnityEvents to the first-person controller.</li>
+                    <li>Look at a grabbable item and left-click it.</li>
+                    <li>Hold left-click and move the mouse to rotate the item.</li>
+                    <li>Right-click or use the Back button to restore the object's position and rotation.</li>
+                </ol>
+                <div class="key-points">
+                    <h4>✅ Expected Result</h4>
+                    <p>The item moves once into the viewer, the player cannot walk while inspecting it, the Back
+                        button appears after the movement finishes, and the item returns to its original location
+                        without repeatedly moving every frame.</p>
+                </div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 6. Practice Challenge</h2>
+                <div class="concept">
+                    <h3>🎮 Improve the Inspection System</h3>
+                    <ul>
+                        <li>Make the Back button call <code>FinishView()</code> instead of requiring a right-click.</li>
+                        <li>Prevent the player from starting a second move while the current object is moving.</li>
+                        <li>Add a smooth rotation limit or reset rotation when the item returns.</li>
+                        <li>Prepare the item data from Lesson 2 for the next lesson's voice and subtitle system.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #5c6bc0; text-align: center;">
+                <h3 style="color: #5c6bc0; margin-bottom: 20px;">🎉 Great Work!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You can now inspect, rotate, and return puzzle
+                    objects while keeping the player safely in place.</p>
+                <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson2.html" class="btn"
+                        style="text-decoration: none; display: inline-block; padding: 15px 30px; background: #78909c; color: white; border-radius: 8px; font-weight: bold;">
+                        ← Previous Lesson
+                    </a>
+                    <a href="../../pages/puzzle-escape-game.html" class="btn"
+                        style="text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #5c6bc0 0%, #3949ab 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Back to Module
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity Puzzle Escape Game Module - Build Interactive 3D Games</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #5c6bc0;">Module 5: Puzzle Escape Game 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

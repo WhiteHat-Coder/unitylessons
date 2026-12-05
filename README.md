@@ -198,6 +198,30 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for detailed instructions.
 - Connect item data to Interactable scene objects
 - Move grabbable objects to a camera-mounted viewer with a coroutine
 
+#### Lesson 3: View, Rotate & Return Items ✅
+- Rotate viewed objects with mouse input
+- Lock and unlock the first-person controller with UnityEvents
+- Add a Back button for the inspection UI
+- Restore an object's original position and rotation
+
+#### Lesson 4: Captions & Audio Feedback ✅
+- Add TextMeshPro captions to the interaction UI
+- Play item voice clips with an AudioSource
+- Connect item subtitles and audio data to interactions
+- Wait for voice playback before finishing an inspection
+
+#### Lesson 5: Item Images & Visual Clues ✅
+- Add Sprite data to Item ScriptableObjects
+- Display clue images with a Canvas Image
+- Keep image UI optional for different item types
+- Clear captions and images when inspection ends
+
+#### Lesson 6: Animated Interactable Objects ✅
+- Trigger door and cabinet animations with UnityEvents
+- Connect Animator states and interaction sounds
+- Disable colliders after an object is opened
+- Reveal new objects and handle non-viewable interactions
+
 ## 🛠️ Technologies Used
 
 - **HTML5** - Semantic markup

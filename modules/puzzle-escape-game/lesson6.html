@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Lesson 6: Animated Interactable Objects - Use UnityEvents and Animator states to open doors and reveal new puzzle objects in a Unity escape game.">
+    <meta name="keywords"
+        content="Unity Animator, Unity UnityEvent, animated door, interactable object, puzzle escape game, collider">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#5c6bc0">
+    <title>Lesson 6: Animated Interactable Objects | Puzzle Escape Game</title>
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🧩 Puzzle Escape Game</h1>
+            <p>Lesson 6: Animated Interactable Objects</p>
+        </header>
+
+        <div class="content">
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #5c6bc0 0%, #3949ab 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 What You'll Build</h4>
+                <p style="color: rgba(255,255,255,0.92);">A reusable animated interaction pattern for doors,
+                    cabinets, drawers, and dryers. Looking at an object and interacting with it will trigger an
+                    animation and sound, then make the newly revealed area available.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 1. Add an Interaction Event</h2>
+                <p>Interactable objects need an event that can be configured differently for each scene object. A
+                    door can play an animation, while a cabinet might reveal a key or enable a light.</p>
+                <div class="example">
+                    <div class="example-header">Interactable.cs</div>
+                    <code><span class="keyword">using</span> UnityEngine;<br>
+<span class="keyword">using</span> UnityEngine.Events;<br>
+<br>
+<span class="keyword">public class</span> Interactable : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> Item item;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> UnityEvent onInteract;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public bool</span> isMoving;<br>
+}</code>
+                </div>
+                <p>Keep <code>onInteract</code> public so its listeners can be assigned from the Inspector. The
+                    <code>isMoving</code> flag prevents the view from finishing while the object is still moving or
+                    animating.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 2. Invoke the Event from PlayerInteraction</h2>
+                <p>When the player clicks an interactable object, invoke its event only after confirming that a valid
+                    object was hit.</p>
+                <div class="example">
+                    <div class="example-header">PlayerInteraction.cs — Safe Interaction</div>
+                    <code><span class="keyword">private void</span> TryInteract()<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (currentInteractable == <span class="keyword">null</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (Input.GetMouseButtonDown(<span class="number">0</span>))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;currentInteractable.onInteract.Invoke();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}</code>
+                </div>
+                <p>Call <code>TryInteract</code> from the same interaction path that already checks the raycast,
+                    Item data, and grabbable state. The null guard avoids an exception when the ray is not hitting an
+                    object.</p>
+                <div class="tip"><strong>Keep responsibilities separate:</strong> PlayerInteraction detects the
+                    interaction. The Interactable UnityEvent decides what the specific object does.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 3. Create the Door Animation</h2>
+                <ol style="margin-left: 20px;">
+                    <li>Select the door object and open its <strong>Animator</strong> window.</li>
+                    <li>Create an animation clip named <strong>Open</strong>.</li>
+                    <li>Record the closed rotation at the beginning of the timeline.</li>
+                    <li>Move the timeline to about one or two seconds and rotate the door to its open position.</li>
+                    <li>Disable <strong>Loop Time</strong> on the Open clip so the door does not repeatedly open and
+                        close.</li>
+                    <li>Create an empty Animator state and make it the default state. This keeps the door closed when
+                        the scene starts.</li>
+                    <li>Add a transition or use an Animator trigger to play the Open state.</li>
+                </ol>
+                <div class="concept">
+                    <h3>🎬 Recommended Animator States</h3>
+                    <p><strong>Closed (default) → Open</strong></p>
+                    <p>The door begins closed and only changes state after the player interacts with it. Preview the
+                        animation in the Animator window before testing the full scene.</p>
+                </div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 4. Connect Animation and Sound</h2>
+                <p>Use the door's <strong>On Interact</strong> event to trigger both the animation and its sound.
+                    Depending on your Animator setup, use either a trigger parameter or a direct animation method.</p>
+                <div class="example">
+                    <div class="example-header">DoorAnimation.cs</div>
+                    <code><span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> DoorAnimation : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private</span> Animator animator;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private void</span> Awake()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;animator = GetComponent&lt;Animator&gt;();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public void</span> OpenDoor()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;animator.SetTrigger(<span class="string">"Open"</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}</code>
+                </div>
+                <ol style="margin-left: 20px;">
+                    <li>Add <strong>DoorAnimation</strong> to the door or its Animator object.</li>
+                    <li>Create an Animator trigger parameter named <strong>Open</strong> and connect it to the Open
+                        state.</li>
+                    <li>In Interactable's <strong>On Interact</strong>, drag in the door and select
+                        <strong>DoorAnimation → OpenDoor</strong>.</li>
+                    <li>Add another listener for the door AudioSource or an audio helper to play the opening sound.
+                    </li>
+                </ol>
+                <div class="tip"><strong>Exact names matter:</strong> The Animator trigger name in code must match the
+                    parameter name in the Animator window exactly.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 5. Disable Used Interaction Colliders</h2>
+                <p>After a door is open, it should not continue to be selected by the camera ray. Disable its collider
+                    after the animation begins or finishes.</p>
+                <div class="example">
+                    <div class="example-header">DisableDoorInteraction.cs</div>
+                    <code><span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> DisableDoorInteraction : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> Collider doorCollider;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public void</span> DisableCollider()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (doorCollider != <span class="keyword">null</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;doorCollider.enabled = <span class="keyword">false</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}</code>
+                </div>
+                <p>Assign the door collider, then add <code>DisableCollider</code> to the On Interact event or call it
+                    from an animation event at the moment the door becomes open. This lets the player see and interact
+                    with objects inside the door.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 6. Handle Objects Without Images</h2>
+                <p>Some objects, such as a door or a story note, may not be grabbable and may not have an image. Their
+                    interaction can finish without entering the object-viewer workflow.</p>
+                <div class="example">
+                    <div class="example-header">PlayerInteraction.cs — Conditional Finish</div>
+                    <code><span class="keyword">private void</span> CheckImmediateFinish()<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (currentInteractable == <span class="keyword">null</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|| currentInteractable.item == <span class="keyword">null</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">return</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">bool</span> hasNoImage = currentInteractable.item.image == <span class="keyword">null</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">bool</span> isNotGrabbable = !currentInteractable.item.isGrabbable;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (hasNoImage &amp;&amp; isNotGrabbable)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;FinishView();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}</code>
+                </div>
+                <p>Use the condition only after the interaction has played its voice and displayed its caption. This
+                    keeps non-viewable objects from becoming stuck in the inspection state.</p>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 7. Test the Animated Object</h2>
+                <ol style="margin-left: 20px;">
+                    <li>Make sure the door starts in its closed Animator state.</li>
+                    <li>Confirm the On Interact event calls the animation and sound.</li>
+                    <li>Look at the door and interact once.</li>
+                    <li>Confirm it opens only once and the collider becomes disabled.</li>
+                    <li>Look through the opening and interact with the object revealed behind it.</li>
+                    <li>Confirm objects without images do not leave the player stuck in view mode.</li>
+                </ol>
+                <div class="tip"><strong>If the door opens on startup:</strong> Check that the closed state is the
+                    Animator default and that the Open clip has Loop Time disabled.</div>
+            </div>
+
+            <div class="topic">
+                <h2>🔹 8. Practice Challenge</h2>
+                <div class="concept">
+                    <h3>🎮 Animate the Escape Room</h3>
+                    <ul>
+                        <li>Create an animated cabinet that reveals the battery.</li>
+                        <li>Add a drawer that reveals the white key after it opens.</li>
+                        <li>Use an animation event to turn off a collider at the exact end of the animation.</li>
+                        <li>Add a second sound for a creaking door or a mechanical lock.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #5c6bc0; text-align: center;">
+                <h3 style="color: #5c6bc0; margin-bottom: 20px;">🎉 Great Work!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">Your escape room can now reveal new puzzle objects
+                    through animated interactions.</p>
+                <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson5.html" class="btn"
+                        style="text-decoration: none; display: inline-block; padding: 15px 30px; background: #78909c; color: white; border-radius: 8px; font-weight: bold;">
+                        ← Previous Lesson
+                    </a>
+                    <a href="../../pages/puzzle-escape-game.html" class="btn"
+                        style="text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #5c6bc0 0%, #3949ab 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Back to Module
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity Puzzle Escape Game Module - Build Interactive 3D Games</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #5c6bc0;">Module 5: Puzzle Escape Game 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

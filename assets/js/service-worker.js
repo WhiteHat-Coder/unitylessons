@@ -13,6 +13,10 @@ const urlsToCache = [
     '/pages/puzzle-escape-game.html',
     '/modules/puzzle-escape-game/lesson1.html',
     '/modules/puzzle-escape-game/lesson2.html',
+    '/modules/puzzle-escape-game/lesson3.html',
+    '/modules/puzzle-escape-game/lesson4.html',
+    '/modules/puzzle-escape-game/lesson5.html',
+    '/modules/puzzle-escape-game/lesson6.html',
     '/assets/css/main.css',
     '/assets/css/lessons.css',
     '/assets/js/main.js'
