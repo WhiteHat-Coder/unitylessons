@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Build a complete 2D Block Dodge Android game in Unity from start to finish. Learn sprites, Rigidbody2D physics, touch input, spawning, boundaries, scoring, a tap-to-start menu, and Android build.">
+    <meta name="keywords"
+        content="Unity 2D game, block dodge, Android game, touch input, ScreenToWorldPoint, Instantiate, InvokeRepeating, TextMeshPro, tap to start, Android build">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#26a69a">
+
+    <title>Project 4: Block Dodge - 2D Android Game | Small Games Module</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>📦 Build a Block Dodge 2D Android Game</h1>
+            <p>Create a complete tap-to-move mobile game from start to finish in Unity</p>
+        </header>
+
+        <div class="content">
+
+            <!-- Course Overview -->
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 Project 4: Block Dodge</h4>
+                <p style="color: rgba(255,255,255,0.9);">In this project you'll build a cool little Block Dodge game.
+                    Tap the left or right half of the screen to move your player, dodge the crates falling from above,
+                    and rack up points. Hit a block and the game restarts — complete with a tap-to-start menu, title,
+                    live score, and a full Android build at the end!</p>
+            </div>
+
+            <!-- Section 1: What You'll Build -->
+            <div class="topic">
+                <h2>🔹 What You'll Build</h2>
+
+                <div class="concept">
+                    <h3>✅ The Finished Game:</h3>
+                    <p>A 2D mobile game where a <strong>player</strong> moves left/right based on which side of the
+                        screen you tap, dodging <strong>blocks</strong> that spawn at random positions and fall down.
+                        The <strong>score</strong> rises as blocks spawn, a <strong>tap-to-start</strong> screen begins
+                        the game, and colliding with a block <strong>restarts</strong> the level.</p>
+                </div>
+
+                <h3>🎯 Concepts You'll Learn:</h3>
+                <ul>
+                    <li><strong>Tiled Sprites</strong> - Building a ground from a tile</li>
+                    <li><strong>Rigidbody 2D</strong> - Physics-based movement with forces</li>
+                    <li><strong>Touch Input</strong> - Screen-half detection with <code>ScreenToWorldPoint</code></li>
+                    <li><strong>Boundaries</strong> - Collider walls to contain the player</li>
+                    <li><strong>Prefabs &amp; Spawning</strong> - <code>Instantiate</code> +
+                        <code>InvokeRepeating</code>
+                    </li>
+                    <li><strong>Game State</strong> - A tap-to-start flag and menu</li>
+                    <li><strong>UI Scoring</strong> - TextMeshPro score display</li>
+                    <li><strong>Android Build</strong> - Exporting a real APK</li>
+                </ul>
+
+                <div class="tip">
+                    <strong>💡 Fast-Paced Project:</strong> This one moves quickly and ties together everything from the
+                    earlier projects — movement, spawning, scoring, UI, and shipping a real Android build.
+                </div>
+            </div>
+
+            <!-- Section 2: Project Setup -->
+            <div class="topic">
+                <h2>🔹 Step 1: Project Setup</h2>
+
+                <div class="concept">
+                    <h3>🚀 New 2D Project:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Create a new <strong>2D</strong> Unity project.</li>
+                        <li>Go to <strong>File → Build Settings → Android → Switch Platform</strong> (make sure Android
+                            Build Support is installed via Unity Hub).</li>
+                        <li>Set the Game view aspect ratio to <strong>16:9 Portrait</strong>.</li>
+                        <li>Rename the scene to <strong>Game</strong>.</li>
+                        <li>Create <strong>Sprites</strong>, <strong>Scripts</strong>, and <strong>Prefab</strong>
+                            folders, and import your sprites (ground tile, pig player, crate, tap-to-start, title).</li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Section 3: Ground & Background -->
+            <div class="topic">
+                <h2>🔹 Step 2: Ground &amp; Background</h2>
+
+                <div class="concept">
+                    <h3>🟫 Tiled Ground:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Drag the ground tile into the scene, rename it <strong>Ground</strong>, and move it to the
+                            bottom (X = 0).</li>
+                        <li>In the <strong>Sprite Renderer</strong>, set <strong>Draw Mode</strong> to
+                            <strong>Tiled</strong>, then use the <strong>Rect Tool</strong> to stretch it across the
+                            screen.
+                        </li>
+                    </ol>
+                </div>
+
+                <h3>🎨 Camera Background:</h3>
+                <ul>
+                    <li>Select the <strong>Main Camera</strong> → <strong>Background</strong>, and choose a sunny
+                        <strong>sky blue</strong> color.
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Section 4: Player -->
+            <div class="topic">
+                <h2>🔹 Step 3: Set Up the Player</h2>
+
+                <div class="concept">
+                    <h3>🐷 Import &amp; Size:</h3>
+                    <p>Drag the pig sprite into the scene, scale it down (hold Shift), rename it
+                        <strong>Player</strong>,
+                        and set its X position to 0. In the <strong>Sprite Renderer</strong>, set <strong>Order in
+                            Layer</strong> to <strong>1</strong> so it renders in front of the ground.
+                    </p>
+                </div>
+
+                <h3>⚙️ Add Physics:</h3>
+                <ol style="margin-left: 20px;">
+                    <li><strong>Add Component → Physics 2D → Rigidbody 2D</strong>. Set <strong>Gravity Scale</strong>
+                        to
+                        <strong>0</strong> and <strong>Angular Drag</strong> to <strong>0</strong>.
+                    </li>
+                    <li>Under <strong>Constraints</strong>, enable <strong>Freeze Rotation Z</strong> (and optionally
+                        <strong>Freeze Position Y</strong>).
+                    </li>
+                    <li><strong>Add Component → Physics 2D → Box Collider 2D</strong>, and use <strong>Edit
+                            Collider</strong> to shrink it snugly around the pig.</li>
+                </ol>
+            </div>
+
+            <!-- Section 5: Block Prefab -->
+            <div class="topic">
+                <h2>🔹 Step 4: Create the Block (Obstacle)</h2>
+
+                <div class="concept">
+                    <h3>📦 Build the Block:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Drag the crate sprite into the scene and rename it <strong>Block</strong>. Scale it up a bit
+                            if you like.</li>
+                        <li><strong>Add Component → Physics 2D → Rigidbody 2D</strong> (gravity pulls it down).</li>
+                        <li><strong>Add Component → Physics 2D → Box Collider 2D</strong>.</li>
+                        <li>Create a tag named <strong>Block</strong> (<strong>Tag → Add Tag → +</strong>) and assign it
+                            to the block.</li>
+                    </ol>
+                </div>
+
+                <h3>📝 The Block Script:</h3>
+                <p>Create a <strong>Block</strong> C# script, attach it to the block, and destroy the block once it
+                    falls off-screen:</p>
+
+                <div class="example">
+                    <div class="example-header">Block.cs — Auto Destroy</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> Block : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Update()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Destroy the block once it falls below the screen</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (transform.position.y &lt; <span class="number">-6f</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Destroy(gameObject);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>📦 Make It a Prefab:</h3>
+                    <p>Drag the <strong>Block</strong> from the Hierarchy into the <strong>Prefab</strong> folder (it
+                        turns blue), then <strong>disable/delete</strong> the scene copy — we'll spawn blocks from the
+                        prefab.</p>
+                </div>
+
+                <div class="tip">
+                    <strong>⚠️ Spelling Matters!</strong> The tag text (<code>Block</code>) must exactly match the
+                    string
+                    checked in the player's collision code.
+                </div>
+            </div>
+
+            <!-- Section 6: Player Movement Script -->
+            <div class="topic">
+                <h2>🔹 Step 5: The Player Movement Script</h2>
+
+                <div class="concept">
+                    <h3>📝 Create the Script:</h3>
+                    <p>Create a <strong>Player</strong> C# script and attach it to the player. We cache the Rigidbody,
+                        then move left or right depending on which half of the screen is tapped — and restart the scene
+                        on a block collision.</p>
+                </div>
+
+                <div class="example">
+                    <div class="example-header">Player.cs — Full Script</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<span class="keyword">using</span> UnityEngine.SceneManagement;<br>
+<br>
+<span class="keyword">public class</span> Player : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> moveSpeed;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Rigidbody2D rb;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Start()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rb = GetComponent&lt;Rigidbody2D&gt;();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Update()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (Input.GetMouseButton(<span class="number">0</span>))<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Convert the tap to a world position</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Vector3 touchPose = Camera.main.ScreenToWorldPoint(Input.mousePosition);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (touchPose.x &lt; <span class="number">0</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Left half tapped — push left</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rb.AddForce(Vector2.left * moveSpeed);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">else</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Right half tapped — push right</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rb.AddForce(Vector2.right * moveSpeed);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">else</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// No tap — stop moving</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rb.velocity = Vector2.zero;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> OnCollisionEnter2D(Collision2D collision)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Restart when hit by a block</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (collision.gameObject.tag == <span class="string">"Block"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SceneManager.LoadScene(<span class="string">"Game"</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Configure in the Inspector:</h3>
+                    <p>Select the player and set <strong>Move Speed</strong> to about <strong>5</strong> (raise it for
+                        faster movement). Test — tapping the left/right half of the screen nudges the player that way.
+                    </p>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Why <code>ScreenToWorldPoint</code>?</strong> Converting the tap to world space makes the
+                    screen center <strong>0</strong>, the left side <strong>negative</strong>, and the right side
+                    <strong>positive</strong> — so a simple <code>x &lt; 0</code> check tells you which side was tapped.
+                </div>
+            </div>
+
+            <!-- Section 7: Boundaries -->
+            <div class="topic">
+                <h2>🔹 Step 6: Add Boundary Walls</h2>
+
+                <div class="concept">
+                    <p>Without walls, the player can slide off the screen. We add invisible collider walls on the left
+                        and right edges.</p>
+                </div>
+
+                <h3>🧱 Build the Walls:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Create an empty GameObject, reset its position, and add a <strong>Box Collider 2D</strong>.</li>
+                    <li>Shrink the <strong>X size</strong> (~0.5), raise the <strong>Y size</strong>, and move it to the
+                        left edge of the screen.</li>
+                    <li><strong>Duplicate</strong> it and negate the X position to place it at the right edge.</li>
+                    <li>Create an empty GameObject named <strong>Walls</strong> and drag both walls under it.</li>
+                </ol>
+            </div>
+
+            <!-- Section 8: Game Manager & Spawning -->
+            <div class="topic">
+                <h2>🔹 Step 7: Game Manager, Spawning &amp; Score</h2>
+
+                <div class="concept">
+                    <h3>🎛️ Set Up:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Create an empty GameObject named <strong>Game Manager</strong> and attach a
+                            <strong>GameManager</strong> script.
+                        </li>
+                        <li>Create an empty GameObject named <strong>Spawn Point</strong>, reset it, and move it above
+                            the screen (X = 0).</li>
+                        <li>Add the <strong>tap-to-start</strong> and <strong>score</strong> UI (see Step 8 below), then
+                            wire them into the Game Manager.</li>
+                    </ol>
+                </div>
+
+                <h3>🎲 Full Game Manager:</h3>
+                <p>The manager spawns blocks at random X positions, tracks the score, waits for the first tap to start,
+                    and hides the tap-to-start UI once the game begins:</p>
+
+                <div class="example">
+                    <div class="example-header">GameManager.cs — Full Script</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<span class="keyword">using</span> TMPro;<br>
+<br>
+<span class="keyword">public class</span> GameManager : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> GameObject block;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> maxX;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> Transform spawnPoint;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> spawnRate;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> GameObject tapText;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> TextMeshProUGUI scoreText;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">int</span> score = <span class="number">0</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">bool</span> gameStarted = <span class="keyword">false</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Update()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Start the game on the first tap</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (Input.GetMouseButtonDown(<span class="number">0</span>) &amp;&amp; !gameStarted)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;StartSpawning();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gameStarted = <span class="keyword">true</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;tapText.SetActive(<span class="keyword">false</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> StartSpawning()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Spawn a block after 0.5s, then every spawnRate seconds</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;InvokeRepeating(<span class="string">"SpawnBlock"</span>, <span class="number">0.5f</span>, spawnRate);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> SpawnBlock()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Vector3 spawnPose = spawnPoint.position;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;spawnPose.x = Random.Range(-maxX, maxX);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Instantiate(block, spawnPose, Quaternion.identity);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Score goes up with each spawned block</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;score++;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;scoreText.text = score.ToString();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Assign References:</h3>
+                    <ul>
+                        <li>Drag the <strong>Spawn Point</strong> into the <strong>Spawn Point</strong> field.</li>
+                        <li>Set <strong>Spawn Rate</strong> to <strong>1</strong> and <strong>Max X</strong> to about
+                            <strong>2.25</strong> (the edge where blocks can spawn).
+                        </li>
+                        <li>Drag the <strong>Block</strong> <em>from the Prefab folder</em> into the
+                            <strong>Block</strong>
+                            field.
+                        </li>
+                        <li>Drag the <strong>Tap</strong> image into <strong>Tap Text</strong> and the
+                            <strong>Score Text</strong> into <strong>Score Text</strong>.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 9: UI - Tap to Start, Score, Title -->
+            <div class="topic">
+                <h2>🔹 Step 8: Tap-to-Start, Score &amp; Title UI</h2>
+
+                <div class="concept">
+                    <h3>🖼️ Score Text:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Right-click → UI → Text - TextMeshPro</strong> (import TMP Essentials). Rename it
+                            <strong>Score Text</strong>.
+                        </li>
+                        <li>On the <strong>Canvas</strong>: Scale With Screen Size, Reference Resolution
+                            <strong>1080 × 1920</strong>, Match <strong>0.5</strong>.
+                        </li>
+                        <li>Reset position, set the text to <strong>0</strong>, center it, raise the font size (~300),
+                            lower the alpha, and move it to the top.</li>
+                    </ol>
+                </div>
+
+                <h3>👆 Tap Image &amp; Title:</h3>
+                <ul>
+                    <li>Add a UI Image (<strong>UI → Image</strong>) named <strong>Tap Image</strong>, set its
+                        <strong>Source Image</strong> to your tap-to-start sprite, and click <strong>Set Native
+                            Size</strong>.
+                    </li>
+                    <li>Add another UI Image named <strong>Title</strong> for the game title, and make it a
+                        <strong>child</strong> of the Tap Image so it hides together when the game starts.
+                    </li>
+                </ul>
+
+                <div class="tip">
+                    <strong>💡 Sprite Import Fix:</strong> If a UI sprite errors, select it and set <strong>Sprite Mode
+                        →
+                        Single</strong> in the import settings, then click <strong>Apply</strong>.
+                </div>
+            </div>
+
+            <!-- Section 10: Build for Android -->
+            <div class="topic">
+                <h2>🔹 Step 9: Build for Android</h2>
+
+                <div class="concept">
+                    <h3>📦 Export the APK:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>File → Build Settings</strong> → add the open <strong>Game</strong> scene.</li>
+                        <li>Open <strong>Player Settings</strong>: set a <strong>Company Name</strong>, <strong>Product
+                                Name</strong>, and an <strong>Icon</strong>.</li>
+                        <li>Under <strong>Other Settings</strong>, set a <strong>Package Name</strong> (e.g.
+                            <code>com.chargergames.blockdodge</code>) and disable <strong>Auto Rotation</strong> for
+                            portrait-only.
+                        </li>
+                        <li>Click <strong>Build</strong>, choose an output folder, and wait for Unity to produce the
+                            <strong>.apk</strong>.
+                        </li>
+                        <li>Transfer the APK to your Android device (USB, email, or Drive) and install to play!</li>
+                    </ol>
+                </div>
+
+                <div class="tip">
+                    <strong>⚠️ Package Name Required:</strong> You must set a valid package name to export — Unity
+                    provides a default if you leave <em>Override Default Package Name</em> unchecked.
+                </div>
+            </div>
+
+            <!-- Section 11: Summary -->
+            <div class="topic">
+                <h2>🔹 Summary: What You Learned</h2>
+
+                <div class="key-points">
+                    <h4>📚 Key Takeaways:</h4>
+                    <ul>
+                        <li><strong>2D Setup</strong> - Portrait Android project with a tiled ground</li>
+                        <li><strong>Rigidbody 2D</strong> - Force-based movement with zero gravity</li>
+                        <li><strong>Touch Input</strong> - Screen-half detection via
+                            <code>ScreenToWorldPoint</code>
+                        </li>
+                        <li><strong>Boundaries</strong> - Collider walls to contain the player</li>
+                        <li><strong>Prefabs &amp; Spawning</strong> - Random <code>Instantiate</code> with
+                            <code>InvokeRepeating</code>
+                        </li>
+                        <li><strong>Game State</strong> - A tap-to-start flag gates the gameplay</li>
+                        <li><strong>Scoring</strong> - TextMeshPro score updated per spawn</li>
+                        <li><strong>Restart</strong> - <code>SceneManager.LoadScene</code> on collision</li>
+                        <li><strong>Android Build</strong> - Exported a real APK</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background: #e0f2f1; padding: 25px; border-radius: 10px; margin: 25px 0; border: 3px solid #26a69a;">
+                    <h4 style="color: #00796b; margin-bottom: 15px; font-size: 1.2em;">🎉 Congratulations!</h4>
+                    <p>You've built a complete, shippable Block Dodge game start to finish — movement, spawning,
+                        scoring, a menu, and a real Android build. Show it off to your friends and family!</p>
+                </div>
+            </div>
+
+            <!-- Homework Section -->
+            <div class="topic"
+                style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px;">
+                <h2 style="color: #26a69a;">📝 Homework &amp; Challenges</h2>
+
+                <h3>🤔 Reflection Questions:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Why convert the tap with <code>ScreenToWorldPoint</code> instead of using the raw screen X?</li>
+                    <li>What does the <code>gameStarted</code> flag prevent from happening on every tap?</li>
+                    <li>Why must the block be dragged from the <strong>Prefab</strong> folder, not the scene?</li>
+                </ol>
+
+                <h3 style="margin-top: 30px;">✏️ Extend the Game:</h3>
+                <div class="concept">
+                    <ul>
+                        <li>Gradually <strong>lower the spawn rate</strong> to ramp up difficulty over time.</li>
+                        <li>Add a <strong>high score</strong> saved with <code>PlayerPrefs</code>.</li>
+                        <li>Add a <strong>pop/hit sound</strong> and simple particle effects.</li>
+                        <li>Add different <strong>block types</strong> with varied sizes or speeds.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #26a69a; text-align: center;">
+                <h3 style="color: #26a69a; margin-bottom: 20px;">🎮 Great Work!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You've completed your fourth small game project.</p>
+                <p style="margin-bottom: 25px;">Ready to run and jump? Try the next project!</p>
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson3.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #78909c 0%, #546e7a 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        ← Previous: Balloon Popper
+                    </a>
+                    <a href="lesson5.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Next: Cube Runner →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity Small Games Module - Build Complete Games From Start to Finish</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #26a69a;">Module 4: Small Games 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

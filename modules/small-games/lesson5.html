@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Build a complete 3D Cube Runner endless runner Android game in Unity from start to finish. Learn 3D objects, Rigidbody jumping, grounded checks, triggers, coroutine spawning, UI buttons, scoring, and Android build.">
+    <meta name="keywords"
+        content="Unity 3D game, cube runner, endless runner, Android game, Rigidbody jump, OnTriggerEnter, coroutine, IEnumerator, InvokeRepeating, TextMeshPro, Android build">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#26a69a">
+
+    <title>Project 5: Cube Runner - 3D Android Game | Small Games Module</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>🏃 Build a Cube Runner 3D Android Game</h1>
+            <p>Create a complete endless-runner mobile game from start to finish in Unity</p>
+        </header>
+
+        <div class="content">
+
+            <!-- Course Overview -->
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-left: none;">
+                <h4 style="color: white;">🎯 Project 5: Cube Runner</h4>
+                <p style="color: rgba(255,255,255,0.9);">In this project you'll build a cool 3D endless runner. Tap Play
+                    to start, then tap the screen to make your cube jump over obstacles racing toward it. Time your
+                    jumps
+                    to survive, watch your score climb, and if you collide the game restarts — finished off with a real
+                    Android build!</p>
+            </div>
+
+            <!-- Section 1: What You'll Build -->
+            <div class="topic">
+                <h2>🔹 What You'll Build</h2>
+
+                <div class="concept">
+                    <h3>✅ The Finished Game:</h3>
+                    <p>A 3D runner where a <strong>cube player</strong> jumps (on tap) over <strong>obstacles</strong>
+                        that move toward it and spawn at random intervals. A <strong>Play button</strong> starts the
+                        game, the <strong>score</strong> ticks up over time, and hitting an obstacle
+                        <strong>restarts</strong> the level.
+                    </p>
+                </div>
+
+                <h3>🎯 Concepts You'll Learn:</h3>
+                <ul>
+                    <li><strong>3D Objects</strong> - Cubes for ground, player, and obstacles</li>
+                    <li><strong>Materials</strong> - Coloring your primitives</li>
+                    <li><strong>Rigidbody Jumping</strong> - <code>AddForce</code> with <code>ForceMode.Impulse</code>
+                    </li>
+                    <li><strong>Grounded Check</strong> - Collision enter/exit to allow one jump</li>
+                    <li><strong>Custom Gravity</strong> - Tuning physics for snappy jumps</li>
+                    <li><strong>Triggers</strong> - <code>OnTriggerEnter</code> for obstacle hits</li>
+                    <li><strong>Coroutine Spawning</strong> - <code>IEnumerator</code> + <code>WaitForSeconds</code>
+                    </li>
+                    <li><strong>UI Buttons &amp; Scoring</strong> - Play button and TextMeshPro score</li>
+                    <li><strong>Android Build</strong> - Exporting a real APK</li>
+                </ul>
+
+                <div class="tip">
+                    <strong>💡 Ties It All Together:</strong> This project combines jumping physics, triggers, coroutine
+                    spawning, a start menu, and scoring into one complete, shippable endless runner.
+                </div>
+            </div>
+
+            <!-- Section 2: Project Setup -->
+            <div class="topic">
+                <h2>🔹 Step 1: Project Setup</h2>
+
+                <div class="concept">
+                    <h3>🚀 New 3D Project:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Create a new <strong>3D Core</strong> Unity project named <strong>Cube Runner</strong>.</li>
+                        <li>Go to <strong>File → Build Settings → Android → Switch Platform</strong> (Android Build
+                            Support must be installed).</li>
+                        <li>Set the Game view aspect ratio to <strong>16:9 Portrait</strong>.</li>
+                        <li>Rename the scene to <strong>Game</strong>.</li>
+                        <li>Create <strong>Scripts</strong> and <strong>Materials</strong> folders.</li>
+                    </ol>
+                </div>
+
+                <h3>🎨 Camera Background:</h3>
+                <ul>
+                    <li>Select the <strong>Main Camera</strong> → set <strong>Clear Flags</strong> to <strong>Solid
+                            Color</strong> and pick a background color you like.</li>
+                </ul>
+            </div>
+
+            <!-- Section 3: Ground, Player & Camera -->
+            <div class="topic">
+                <h2>🔹 Step 2: Ground, Player &amp; Camera</h2>
+
+                <div class="concept">
+                    <h3>🟩 The Ground:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>Right-click → 3D Object → Cube</strong>, rename it <strong>Ground</strong>, and set
+                            its <strong>Z scale</strong> to <strong>200</strong> for a long runway.</li>
+                        <li>Create <strong>Mat1</strong> (green) in the Materials folder and drag it onto the ground.
+                        </li>
+                        <li>Add a tag named <strong>Ground</strong> and assign it — we'll use it for the grounded check.
+                        </li>
+                    </ol>
+                </div>
+
+                <h3>🧍 The Player:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Create another <strong>Cube</strong>, rename it <strong>Player</strong>, and set its <strong>Y
+                            position</strong> to <strong>1</strong> so it sits on the ground.</li>
+                    <li>Give it <strong>Mat2</strong> (red) and assign the built-in <strong>Player</strong> tag.</li>
+                </ol>
+
+                <h3>📷 The Camera:</h3>
+                <ul>
+                    <li>Move the camera along the X axis and set its <strong>Y rotation</strong> to about
+                        <strong>-45</strong> for a nice angled runner view. Tweak the <strong>Field of View</strong> to
+                        frame the action.
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Section 4: Obstacle -->
+            <div class="topic">
+                <h2>🔹 Step 3: Create the Obstacle</h2>
+
+                <div class="concept">
+                    <h3>🧱 Build the Obstacle:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Create a <strong>Cube</strong>, rename it <strong>Obstacle</strong>, and scale it (e.g. X =
+                            5, Y = 2) with Y position ~0.5.</li>
+                        <li>Give it <strong>Mat3</strong> a distinct color.</li>
+                        <li>Add a tag named <strong>Obstacle</strong> (capital O) and assign it.</li>
+                        <li>On its <strong>Box Collider</strong>, enable <strong>Is Trigger</strong> so it detects the
+                            player without physically blocking it.</li>
+                    </ol>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Trigger vs Collider:</strong> A normal collider physically stops objects; a
+                    <strong>trigger</strong> only detects overlap and lets objects pass through. The ground uses a solid
+                    collider; the obstacle uses a trigger.
+                </div>
+            </div>
+
+            <!-- Section 5: Player Controller Script -->
+            <div class="topic">
+                <h2>🔹 Step 4: The Player Controller Script</h2>
+
+                <div class="concept">
+                    <h3>📝 Setup:</h3>
+                    <p>Create a <strong>PlayerController</strong> script and attach it to the player. Add a
+                        <strong>Rigidbody</strong>: set <strong>Drag</strong> to 0, keep gravity on, and under
+                        <strong>Constraints</strong> freeze <strong>Rotation X/Y/Z</strong> and <strong>Position
+                            X/Z</strong> (only Y movement for jumping).
+                    </p>
+                </div>
+
+                <h3>🦘 Jump + Grounded + Restart:</h3>
+                <p>We jump with an impulse force only when grounded, track grounded state with collision enter/exit, and
+                    restart the scene when the player triggers an obstacle:</p>
+
+                <div class="example">
+                    <div class="example-header">PlayerController.cs — Full Script</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<span class="keyword">using</span> UnityEngine.SceneManagement;<br>
+<br>
+<span class="keyword">public class</span> PlayerController : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;Rigidbody rb;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> jumpForce;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">bool</span> canJump;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Awake()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rb = GetComponent&lt;Rigidbody&gt;();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Update()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Jump on tap/click, but only when grounded</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (Input.GetMouseButtonDown(<span class="number">0</span>) &amp;&amp; canJump)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> OnCollisionEnter(Collision collision)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Landed on the ground — allow jumping</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (collision.gameObject.tag == <span class="string">"Ground"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;canJump = <span class="keyword">true</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> OnCollisionExit(Collision collision)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Left the ground — no more jumping until landing</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (collision.gameObject.tag == <span class="string">"Ground"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;canJump = <span class="keyword">false</span>;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> OnTriggerEnter(Collider other)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Hit an obstacle — restart the game</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">if</span> (other.gameObject.tag == <span class="string">"Obstacle"</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;SceneManager.LoadScene(<span class="string">"Game"</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Tune the Physics:</h3>
+                    <ul>
+                        <li>Set <strong>Jump Force</strong> to about <strong>15–18</strong>.</li>
+                        <li>Go to <strong>Edit → Project Settings → Physics</strong> and set <strong>Gravity Y</strong>
+                            to
+                            about <strong>-50</strong> so the cube falls quickly for snappy jumps.</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Why <code>ForceMode.Impulse</code>?</strong> Impulse applies the force instantly, so a
+                    small jump force (10–20) produces a strong jump. Without it you'd need a much larger value.
+                </div>
+            </div>
+
+            <!-- Section 6: Obstacle Script -->
+            <div class="topic">
+                <h2>🔹 Step 5: The Obstacle Script</h2>
+
+                <div class="concept">
+                    <p>Create an <strong>Obstacle</strong> script and attach it. It moves the obstacle toward the player
+                        and destroys it once it's off-screen.</p>
+                </div>
+
+                <div class="example">
+                    <div class="example-header">Obstacle.cs — Move &amp; Destroy</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<br>
+<span class="keyword">public class</span> Obstacle : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public float</span> speed;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> Update()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Move forward (use a negative speed toward the player)</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;transform.Translate(Vector3.forward * speed * Time.deltaTime);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> OnBecameInvisible()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Destroy once it leaves the camera view</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Destroy(gameObject);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>📦 Make It a Prefab:</h3>
+                    <p>Set <strong>Speed</strong> to about <strong>-10</strong> (negative so it moves toward the
+                        player).
+                        Create a <strong>Prefab</strong> folder and drag the <strong>Obstacle</strong> into it, then
+                        disable the scene copy.</p>
+                </div>
+            </div>
+
+            <!-- Section 7: Game Manager -->
+            <div class="topic">
+                <h2>🔹 Step 6: Game Manager — Spawning &amp; Score</h2>
+
+                <div class="concept">
+                    <h3>🎛️ Set Up:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Create an empty GameObject named <strong>Game Manager</strong> with a
+                            <strong>GameManager</strong> script.
+                        </li>
+                        <li>Create an empty <strong>Spawn Point</strong> positioned ahead of the player (e.g. Y = 0.5,
+                            Z = 20).</li>
+                    </ol>
+                </div>
+
+                <h3>🎲 Coroutine Spawning + UI:</h3>
+                <p>The manager spawns obstacles at random intervals with a coroutine, starts the game from the Play
+                    button, shows the player, hides the button, and increments the score over time:</p>
+
+                <div class="example">
+                    <div class="example-header">GameManager.cs — Full Script</div>
+                    <code>
+<span class="keyword">using</span> UnityEngine;<br>
+<span class="keyword">using</span> System.Collections;<br>
+<span class="keyword">using</span> TMPro;<br>
+<br>
+<span class="keyword">public class</span> GameManager : MonoBehaviour<br>
+{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> GameObject obstacle;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> Transform spawnPoint;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> GameObject player;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> GameObject playButton;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public</span> TextMeshProUGUI scoreText;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">int</span> score = <span class="number">0</span>;<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Called by the Play button's OnClick event</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">public void</span> GameStart()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;player.SetActive(<span class="keyword">true</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;playButton.SetActive(<span class="keyword">false</span>);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;StartCoroutine(<span class="string">"SpawnObstacles"</span>);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Score after 2s, then every 1s</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;InvokeRepeating(<span class="string">"ScoreUp"</span>, <span class="number">2f</span>, <span class="number">1f</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;IEnumerator SpawnObstacles()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">while</span> (<span class="keyword">true</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Wait a random time, then spawn</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">float</span> waitTime = Random.Range(<span class="number">0.5f</span>, <span class="number">2f</span>);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">yield return new</span> WaitForSeconds(waitTime);<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Instantiate(obstacle, spawnPoint.position, Quaternion.identity);<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">void</span> ScoreUp()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;{<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;score++;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;scoreText.text = score.ToString();<br>
+&nbsp;&nbsp;&nbsp;&nbsp;}<br>
+}<br>
+                    </code>
+                </div>
+
+                <div class="concept">
+                    <h3>🔗 Assign References:</h3>
+                    <ul>
+                        <li>Drag the <strong>Obstacle</strong> <em>prefab</em> into the <strong>Obstacle</strong> field
+                            and the <strong>Spawn Point</strong> into <strong>Spawn Point</strong>.</li>
+                        <li>Drag the <strong>Player</strong>, <strong>Play Button</strong>, and <strong>Score
+                                Text</strong> into their fields.</li>
+                        <li><strong>Disable the Player</strong> in the scene so it only appears once the game starts.
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Why a Coroutine?</strong> A coroutine with <code>WaitForSeconds</code> lets us pause
+                    between spawns for a random amount of time inside a <code>while (true)</code> loop — perfect for
+                    unpredictable obstacle timing.
+                </div>
+            </div>
+
+            <!-- Section 8: UI - Canvas, Score, Play Button -->
+            <div class="topic">
+                <h2>🔹 Step 7: UI — Canvas, Score &amp; Play Button</h2>
+
+                <div class="concept">
+                    <h3>🖼️ Canvas &amp; Score:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li>Create a <strong>Canvas</strong>: Scale With Screen Size, Reference Resolution
+                            <strong>1920 × 1080</strong>, Match <strong>0.5</strong>.
+                        </li>
+                        <li>Add <strong>UI → Text - TextMeshPro</strong>, rename it <strong>Score Text</strong>, set
+                            text
+                            to <strong>0</strong>, enlarge the font (~300), center it, and lower the alpha.</li>
+                    </ol>
+                </div>
+
+                <h3>▶️ Play Button:</h3>
+                <ul>
+                    <li>Add <strong>UI → Button - TextMeshPro</strong>, rename it <strong>Play Button</strong>.
+                        Optionally
+                        set a custom button sprite (import it as <strong>Sprite (2D and UI)</strong>).</li>
+                    <li>On the button's <strong>On Click ()</strong> event, click <strong>+</strong>, drag in the
+                        <strong>Game Manager</strong>, and select <strong>GameManager → GameStart()</strong>.
+                    </li>
+                </ul>
+
+                <div class="tip">
+                    <strong>⚠️ Public Method Required:</strong> The <code>GameStart()</code> method must be
+                    <strong>public</strong> for the button's OnClick event to find and call it.
+                </div>
+            </div>
+
+            <!-- Section 9: Build for Android -->
+            <div class="topic">
+                <h2>🔹 Step 8: Build for Android</h2>
+
+                <div class="concept">
+                    <h3>📦 Export the APK:</h3>
+                    <ol style="margin-left: 20px;">
+                        <li><strong>File → Build Settings</strong> → click <strong>Add Open Scenes</strong> (important
+                            for
+                            scene reloading to work).</li>
+                        <li>Open <strong>Player Settings</strong>: set <strong>Company Name</strong>, <strong>Product
+                                Name</strong>, and an <strong>Icon</strong>.</li>
+                        <li>Set <strong>Default Orientation</strong> to <strong>Portrait</strong> and configure the
+                            <strong>Package Name</strong>.
+                        </li>
+                        <li>Click <strong>Build</strong>, choose a folder, and wait for the <strong>.apk</strong>.</li>
+                        <li>Transfer it to your Android device and install to play!</li>
+                    </ol>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Test in the Simulator:</strong> Use <strong>Window → General → Device Simulator</strong>
+                    (e.g. Google Pixel 5) to preview how the game looks on a real device before building.
+                </div>
+            </div>
+
+            <!-- Section 10: Summary -->
+            <div class="topic">
+                <h2>🔹 Summary: What You Learned</h2>
+
+                <div class="key-points">
+                    <h4>📚 Key Takeaways:</h4>
+                    <ul>
+                        <li><strong>3D Scene</strong> - Ground, player, obstacle, and an angled camera</li>
+                        <li><strong>Rigidbody Jumping</strong> - <code>AddForce</code> with
+                            <code>ForceMode.Impulse</code>
+                        </li>
+                        <li><strong>Grounded Check</strong> - Enter/exit collisions gate the jump</li>
+                        <li><strong>Custom Gravity</strong> - Higher gravity for snappy falls</li>
+                        <li><strong>Triggers</strong> - <code>OnTriggerEnter</code> restarts on obstacle hits</li>
+                        <li><strong>Coroutine Spawning</strong> - Random intervals with
+                            <code>WaitForSeconds</code>
+                        </li>
+                        <li><strong>UI</strong> - Play button OnClick starts the game; TextMeshPro score</li>
+                        <li><strong>Game Flow</strong> - Activate player, hide button, score over time</li>
+                        <li><strong>Android Build</strong> - Exported a real APK</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background: #e0f2f1; padding: 25px; border-radius: 10px; margin: 25px 0; border: 3px solid #26a69a;">
+                    <h4 style="color: #00796b; margin-bottom: 15px; font-size: 1.2em;">🎉 Congratulations!</h4>
+                    <p>You've built a complete 3D endless runner from scratch — jumping physics, obstacle spawning, a
+                        start menu, scoring, and a real Android build. Share it with your friends and family!</p>
+                </div>
+            </div>
+
+            <!-- Homework Section -->
+            <div class="topic"
+                style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px;">
+                <h2 style="color: #26a69a;">📝 Homework &amp; Challenges</h2>
+
+                <h3>🤔 Reflection Questions:</h3>
+                <ol style="margin-left: 20px;">
+                    <li>Why do we check <code>canJump</code> before applying the jump force?</li>
+                    <li>Why does the obstacle use <strong>Is Trigger</strong> instead of a solid collider?</li>
+                    <li>What advantage does a coroutine give over <code>InvokeRepeating</code> for random spawn timing?
+                    </li>
+                </ol>
+
+                <h3 style="margin-top: 30px;">✏️ Extend the Game:</h3>
+                <div class="concept">
+                    <ul>
+                        <li>Gradually <strong>increase obstacle speed</strong> as the score rises.</li>
+                        <li>Add a <strong>high score</strong> saved with <code>PlayerPrefs</code>.</li>
+                        <li>Add a <strong>jump sound</strong> and simple particle effects.</li>
+                        <li>Add a <strong>game-over screen</strong> with a restart button instead of an instant reload.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #26a69a; text-align: center;">
+                <h3 style="color: #26a69a; margin-bottom: 20px;">🎮 Great Work!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You've completed your fifth small game project.</p>
+                <p style="margin-bottom: 25px;">Ready to roll and collect coins? Try the next project!</p>
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson4.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #78909c 0%, #546e7a 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        ← Previous: Block Dodge
+                    </a>
+                    <a href="lesson6.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #26a69a 0%, #00796b 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Next: Coin Collector →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity Small Games Module - Build Complete Games From Start to Finish</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #26a69a;">Module 4: Small Games 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>

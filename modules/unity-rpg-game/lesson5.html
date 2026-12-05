@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Clean up your code and improve readability - Best practices for maintaining a professional Unity project structure">
+    <meta name="keywords" content="Unity code cleanup, code readability, best practices, refactoring, clean code">
+    <meta name="author" content="Unity Tutorial">
+    <meta name="theme-color" content="#667eea">
+
+    <title>Lesson 5: Code Cleanup & Best Practices | Unity RPG Course</title>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/lessons.css">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <a href="../../index.html" class="back-btn">← Back to Home</a>
+            <h1>✨ Code Cleanup & Best Practices</h1>
+            <p>Improve readability and maintain professional code standards</p>
+        </header>
+
+        <div class="content">
+
+            <!-- Time Overview -->
+            <div class="key-points"
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-left: none;">
+                <h4 style="color: white;">⏱️ Lesson 5: Section Cleanup</h4>
+                <p style="color: rgba(255,255,255,0.9);">Before we move on to building actual character movement, let's
+                    clean up our code and improve readability. This short lesson covers best practices for maintaining
+                    clean, professional code that's easy to understand and maintain.</p>
+            </div>
+
+            <!-- Section 1: Why Code Cleanup Matters -->
+            <div class="topic">
+                <h2>🔹 Why Clean Up Code?</h2>
+
+                <div class="concept">
+                    <h3>🎯 The Purpose of Cleanup:</h3>
+                    <p>At the end of each major section, it's important to pause and improve your codebase. This isn't
+                        just about making things "pretty" - it's about professional software development.</p>
+                </div>
+
+                <div
+                    style="background: #f0f4ff; padding: 25px; border-radius: 10px; margin: 20px 0; border: 3px solid #667eea;">
+                    <h4 style="color: #667eea; margin-bottom: 15px;">📚 Benefits of Regular Cleanup:</h4>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li><strong>Improved Readability:</strong> Code that clearly expresses its intent</li>
+                        <li><strong>Easier Debugging:</strong> Find and fix problems faster</li>
+                        <li><strong>Better Collaboration:</strong> Other developers (or future you) can understand the
+                            code</li>
+                        <li><strong>Prevents Technical Debt:</strong> Small improvements now prevent big problems later
+                        </li>
+                        <li><strong>Professional Standard:</strong> Industry best practice</li>
+                    </ol>
+                </div>
+
+                <div class="tip">
+                    <strong>💡 Golden Rule:</strong> "Always leave code cleaner than you found it." Even small
+                    improvements add up over time!
+                </div>
+            </div>
+
+            <!-- Section 2: The Issue - Current Code -->
+            <div class="topic">
+                <h2>🔹 What We're Improving</h2>
+
+                <div class="concept">
+                    <h3>🔍 Current Code in Player.cs:</h3>
+                    <p>Right now, we have this line in our Player's Update() method:</p>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">Player.cs - Current Update() Method</div>
+                    <pre><code>private void Update()
+{
+    stateMachine.CurrentState.Update();
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">❓ What's the Problem?</h3>
+                <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <p><strong>It works fine, but...</strong></p>
+                    <ul style="margin-top: 10px; line-height: 1.8;">
+                        <li><strong>Too many dots:</strong> <code>stateMachine.CurrentState.Update()</code></li>
+                        <li><strong>Chain of calls:</strong> Accessing internal state details from Player</li>
+                        <li><strong>Breaks encapsulation:</strong> Player shouldn't need to know about CurrentState
+                            property</li>
+                        <li><strong>Less readable:</strong> What does "CurrentState.Update()" mean at a glance?</li>
+                    </ul>
+                </div>
+
+                <div class="key-points">
+                    <h4>🎯 The Goal:</h4>
+                    <p>Make the code more <strong>expressive</strong> and <strong>readable</strong>. When someone reads
+                        <code>stateMachine.UpdateActiveState()</code>, they immediately understand what's happening!</p>
+                </div>
+            </div>
+
+            <!-- Section 3: The Solution -->
+            <div class="topic">
+                <h2>🔹 Improving Readability</h2>
+
+                <div class="concept">
+                    <h3>✨ The Solution: Add a Helper Method</h3>
+                    <p>We'll add a new public method to StateMachine called <code>UpdateActiveState()</code> that
+                        encapsulates the logic.</p>
+                </div>
+
+                <h3>Step 1: Update StateMachine.cs</h3>
+                <div class="code-example">
+                    <div class="code-header">StateMachine.cs - Add UpdateActiveState() Method</div>
+                    <pre><code>using UnityEngine;
+
+public class StateMachine
+{
+    public EntityState CurrentState { get; private set; }
+
+    public void Initialize(EntityState startState)
+    {
+        CurrentState = startState;
+        CurrentState.Enter();
+    }
+
+    public void ChangeState(EntityState newState)
+    {
+        CurrentState.Exit();
+        CurrentState = newState;
+        CurrentState.Enter();
+    }
+
+    // NEW: Add this method for better readability
+    public void UpdateActiveState()
+    {
+        CurrentState.Update();
+    }
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">Step 2: Update Player.cs</h3>
+                <div class="code-example">
+                    <div class="code-header">Player.cs - Use the New Method</div>
+                    <pre><code>using UnityEngine;
+
+public class Player : MonoBehaviour
+{
+    private StateMachine stateMachine;
+    public PlayerIdleState IdleState { get; private set; }
+    public PlayerMoveState MoveState { get; private set; }
+
+    private PlayerInputSet input;
+    public Vector2 MoveInput { get; private set; }
+
+    private void Awake()
+    {
+        stateMachine = new StateMachine();
+        IdleState = new PlayerIdleState(stateMachine, this, "Idle");
+        MoveState = new PlayerMoveState(stateMachine, this, "Move");
+        input = new PlayerInputSet();
+    }
+
+    private void OnEnable()
+    {
+        input.Enable();
+
+        input.Player.Movement.performed += ctx => 
+        {
+            MoveInput = ctx.ReadValue<Vector2>();
+        };
+
+        input.Player.Movement.canceled += ctx => 
+        {
+            MoveInput = Vector2.zero;
+        };
+    }
+
+    private void OnDisable()
+    {
+        input.Disable();
+    }
+
+    private void Start()
+    {
+        stateMachine.Initialize(IdleState);
+    }
+
+    private void Update()
+    {
+        // IMPROVED: Much more readable!
+        stateMachine.UpdateActiveState();
+    }
+}</code></pre>
+                </div>
+            </div>
+
+            <!-- Section 4: Before & After Comparison -->
+            <div class="topic">
+                <h2>🔹 Before & After Comparison</h2>
+
+                <div
+                    style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px; margin: 25px 0;">
+                    <h3 style="text-align: center; color: #667eea; margin-bottom: 30px;">Code Comparison</h3>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <!-- Before -->
+                        <div style="background: white; padding: 20px; border-radius: 10px; border: 3px solid #f44336;">
+                            <h4 style="color: #f44336; text-align: center; margin-bottom: 15px;">❌ Before</h4>
+                            <pre style="background: #1e1e1e; color: #f44336; padding: 15px; border-radius: 8px;"><code>private void Update()
+{
+    stateMachine
+        .CurrentState
+        .Update();
+}</code></pre>
+                            <div style="margin-top: 15px; padding: 15px; background: #ffebee; border-radius: 8px;">
+                                <strong>Issues:</strong>
+                                <ul style="margin: 10px 0 0 20px; line-height: 1.8;">
+                                    <li>Too many dots (chain)</li>
+                                    <li>Exposes internal structure</li>
+                                    <li>Less clear intent</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- After -->
+                        <div style="background: white; padding: 20px; border-radius: 10px; border: 3px solid #4caf50;">
+                            <h4 style="color: #4caf50; text-align: center; margin-bottom: 15px;">✅ After</h4>
+                            <pre style="background: #1e1e1e; color: #4caf50; padding: 15px; border-radius: 8px;"><code>private void Update()
+{
+    stateMachine
+        .UpdateActiveState();
+}</code></pre>
+                            <div style="margin-top: 15px; padding: 15px; background: #e8f5e9; border-radius: 8px;">
+                                <strong>Benefits:</strong>
+                                <ul style="margin: 10px 0 0 20px; line-height: 1.8;">
+                                    <li>Clear, descriptive name</li>
+                                    <li>Better encapsulation</li>
+                                    <li>Immediately understandable</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="key-points">
+                    <h4>💡 What Changed?</h4>
+                    <p>We wrapped <code>CurrentState.Update()</code> inside a descriptive method. Now when you read the
+                        code, you see <strong>"Update Active State"</strong> which clearly describes the intent!</p>
+                </div>
+            </div>
+
+            <!-- Section 5: Software Design Principles -->
+            <div class="topic">
+                <h2>🔹 Design Principles Applied</h2>
+
+                <div class="concept">
+                    <h3>📐 What Software Principles Are We Following?</h3>
+                </div>
+
+                <div style="background: #f0f4ff; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea; margin-bottom: 20px;">1️⃣ Law of Demeter (Principle of Least Knowledge)
+                    </h4>
+                    <div style="padding: 15px; background: white; border-left: 4px solid #667eea; border-radius: 5px;">
+                        <p><strong>Rule:</strong> "Don't talk to strangers. Only talk to your immediate friends."</p>
+                        <p style="margin-top: 10px;"><strong>Translation:</strong> A class should only interact with
+                            objects it directly knows about, not their internal parts.</p>
+                        <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <strong>Before:</strong> Player → StateMachine → CurrentState → Update()<br>
+                            <span style="color: #f44336;">❌ Player is reaching into StateMachine's
+                                internals!</span><br><br>
+                            <strong>After:</strong> Player → StateMachine.UpdateActiveState()<br>
+                            <span style="color: #4caf50;">✅ Player only talks to StateMachine!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: #e8f5e9; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #4caf50; margin-bottom: 20px;">2️⃣ Encapsulation</h4>
+                    <div style="padding: 15px; background: white; border-left: 4px solid #4caf50; border-radius: 5px;">
+                        <p><strong>Rule:</strong> Hide internal implementation details. Expose clean public interfaces.
+                        </p>
+                        <p style="margin-top: 10px;"><strong>Translation:</strong> Other classes shouldn't need to know
+                            HOW you do something, just WHAT you can do.</p>
+                        <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <strong>StateMachine now says:</strong><br>
+                            "I can update the active state for you. You don't need to know I do this by calling
+                            CurrentState.Update(). Just call my UpdateActiveState() method!"
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: #fff3e0; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #ff9800; margin-bottom: 20px;">3️⃣ Single Responsibility Principle</h4>
+                    <div style="padding: 15px; background: white; border-left: 4px solid #ff9800; border-radius: 5px;">
+                        <p><strong>Rule:</strong> Each class/method should have one clear responsibility.</p>
+                        <p style="margin-top: 10px;"><strong>Translation:</strong> StateMachine is responsible for
+                            managing states. Player shouldn't need to know the details.</p>
+                        <div style="margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                            <strong>Responsibilities:</strong>
+                            <ul style="margin-top: 10px;">
+                                <li><strong>StateMachine:</strong> Manage state lifecycle (initialize, change, update)
+                                </li>
+                                <li><strong>Player:</strong> Coordinate components (input, state machine, physics)</li>
+                                <li><strong>States:</strong> Implement specific behavior (idle, move, jump)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 6: When to Apply This Pattern -->
+            <div class="topic">
+                <h2>🔹 When to Create Helper Methods</h2>
+
+                <div style="background: #f8f9fa; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #667eea; margin-bottom: 15px;">✅ Create Helper Methods When:</h4>
+                    <ul style="line-height: 2;">
+                        <li>You see multiple dot operators (chaining): <code>a.b.c.d()</code></li>
+                        <li>The code is unclear or requires a comment to understand</li>
+                        <li>The same logic is repeated in multiple places</li>
+                        <li>You're exposing internal implementation details</li>
+                        <li>A more descriptive name would make intent clearer</li>
+                    </ul>
+                </div>
+
+                <div style="background: #ffebee; padding: 25px; border-radius: 10px; margin: 20px 0;">
+                    <h4 style="color: #f44336; margin-bottom: 15px;">❌ Don't Over-Do It:</h4>
+                    <ul style="line-height: 2;">
+                        <li>Don't create a method for every single line of code</li>
+                        <li>Don't nest methods too deeply (method calls method calls method...)</li>
+                        <li>Sometimes simple, direct code is better than over-abstraction</li>
+                        <li>Balance readability with simplicity</li>
+                    </ul>
+                </div>
+
+                <div class="tip">
+                    <strong>🎯 The Test:</strong> If someone unfamiliar with your code can't understand what a line does
+                    in 5 seconds, consider improving it!
+                </div>
+            </div>
+
+            <!-- Section 7: More Cleanup Examples -->
+            <div class="topic">
+                <h2>🔹 Other Cleanup Opportunities</h2>
+
+                <div class="concept">
+                    <h3>🔍 What Else Could We Improve?</h3>
+                    <p>Let's look at other potential improvements you might consider in larger projects:</p>
+                </div>
+
+                <h3>Example 1: Magic Numbers</h3>
+                <div class="code-example">
+                    <div class="code-header">❌ Before - Magic Numbers</div>
+                    <pre><code>if (stateTimer > 3)
+{
+    // What does 3 mean? Seconds? Frames?
+}</code></pre>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">✅ After - Named Constants</div>
+                    <pre><code>private const float ATTACK_DURATION = 3f;
+
+if (stateTimer > ATTACK_DURATION)
+{
+    // Ah! The attack lasts 3 seconds!
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">Example 2: Complex Conditions</h3>
+                <div class="code-example">
+                    <div class="code-header">❌ Before - Unclear Condition</div>
+                    <pre><code>if (player.MoveInput.x != 0 && !isAttacking && isGrounded && !isDashing)
+{
+    // Too many conditions to understand quickly!
+}</code></pre>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">✅ After - Extracted Method</div>
+                    <pre><code>private bool CanMove()
+{
+    return player.MoveInput.x != 0 
+        && !isAttacking 
+        && isGrounded 
+        && !isDashing;
+}
+
+if (CanMove())
+{
+    // Crystal clear!
+}</code></pre>
+                </div>
+
+                <h3 style="margin-top: 30px;">Example 3: Descriptive Variable Names</h3>
+                <div class="code-example">
+                    <div class="code-header">❌ Before - Unclear Names</div>
+                    <pre><code>float t = 0.5f;
+Vector2 v = new Vector2(x * t, y);</code></pre>
+                </div>
+
+                <div class="code-example">
+                    <div class="code-header">✅ After - Clear Names</div>
+                    <pre><code>float movementSpeed = 0.5f;
+Vector2 velocity = new Vector2(horizontalInput * movementSpeed, verticalVelocity);</code></pre>
+                </div>
+            </div>
+
+            <!-- Section 8: Project State -->
+            <div class="topic">
+                <h2>🔹 Section Complete - What We've Built</h2>
+
+                <div
+                    style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 15px; margin: 25px 0; color: white;">
+                    <h3 style="color: white; text-align: center; margin-bottom: 25px;">🎉 Foundation Complete!</h3>
+
+                    <div
+                        style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px; margin-bottom: 15px;">
+                        <h4 style="color: white;">✅ What You've Accomplished:</h4>
+                        <ul style="line-height: 2;">
+                            <li>✅ <strong>Finite State Machine</strong> - Complete, working system</li>
+                            <li>✅ <strong>EntityState Base Class</strong> - Abstract parent for all states</li>
+                            <li>✅ <strong>StateMachine Manager</strong> - Clean, readable methods</li>
+                            <li>✅ <strong>Player Controller</strong> - Coordinates everything</li>
+                            <li>✅ <strong>PlayerIdleState & PlayerMoveState</strong> - Working states</li>
+                            <li>✅ <strong>Unity Input System</strong> - Fully configured</li>
+                            <li>✅ <strong>State Transitions</strong> - Input-driven, smooth</li>
+                            <li>✅ <strong>Clean Code</strong> - Professional, maintainable</li>
+                        </ul>
+                    </div>
+
+                    <div style="background: rgba(255,255,255,0.1); padding: 20px; border-radius: 10px;">
+                        <h4 style="color: white;">📁 Current Project Structure:</h4>
+                        <pre
+                            style="background: #1e1e1e; color: #4caf50; padding: 15px; border-radius: 8px; margin-top: 10px;"><code>Scripts/
+├── EntityState.cs (abstract)
+├── StateMachine.cs
+├── Player.cs
+├── PlayerIdleState.cs
+└── PlayerMoveState.cs
+
+InputSystem/
+└── PlayerInputSet (asset + generated C#)</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 9: What's Next -->
+            <div class="topic">
+                <h2>🔹 Next Section Preview</h2>
+
+                <div class="key-points">
+                    <h4>🚀 Coming Up: Character Development!</h4>
+                    <p>Now that the foundation is solid, we'll start building the actual character functionality:</p>
+                    <ul style="margin-top: 15px;">
+                        <li><strong>Add Rigidbody2D</strong> - Physics-based movement</li>
+                        <li><strong>Implement Real Movement</strong> - Make the character walk and run</li>
+                        <li><strong>Add Sprite & Animations</strong> - Visual feedback for states</li>
+                        <li><strong>Ground Detection</strong> - Raycast for jumping</li>
+                        <li><strong>Jump State</strong> - Add vertical movement</li>
+                        <li><strong>Dash State</strong> - Quick movement ability</li>
+                        <li><strong>Attack State</strong> - Combat mechanics</li>
+                        <li><strong>More States</strong> - Sky is the limit!</li>
+                    </ul>
+                </div>
+
+                <div
+                    style="background: #e8f5e9; padding: 25px; border-radius: 10px; margin: 25px 0; border: 2px solid #4caf50;">
+                    <h4 style="color: #4caf50; margin-bottom: 15px;">💪 You're Ready!</h4>
+                    <p>The hard part is done! You have:</p>
+                    <ul style="margin-top: 10px; line-height: 1.8;">
+                        <li>✅ A solid architectural foundation</li>
+                        <li>✅ Professional code structure</li>
+                        <li>✅ Scalable state machine system</li>
+                        <li>✅ Modern input handling</li>
+                    </ul>
+                    <p style="margin-top: 20px;"><strong>From here, development gets FUN!</strong> You'll be adding cool
+                        features one by one, and everything will work smoothly because your foundation is rock-solid!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Section 10: Best Practices Summary -->
+            <div class="topic"
+                style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 30px; border-radius: 15px;">
+                <h2 style="color: #667eea;">📚 Best Practices Summary</h2>
+
+                <h3>✨ Code Quality Checklist:</h3>
+                <div style="background: white; padding: 20px; border-radius: 10px; margin: 20px 0;">
+                    <table>
+                        <tr>
+                            <th>Practice</th>
+                            <th>Why It Matters</th>
+                        </tr>
+                        <tr>
+                            <td><strong>Descriptive Names</strong></td>
+                            <td>Code should read like English sentences</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Avoid Long Chains</strong></td>
+                            <td>Each dot is a dependency - keep them minimal</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Extract Complex Logic</strong></td>
+                            <td>Move complicated conditions into named methods</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Use Constants</strong></td>
+                            <td>Replace magic numbers with named constants</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Single Responsibility</strong></td>
+                            <td>Each class/method does one thing well</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Encapsulation</strong></td>
+                            <td>Hide implementation details, expose clean interfaces</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Regular Cleanup</strong></td>
+                            <td>Small improvements prevent big problems</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <h3 style="margin-top: 30px;">💡 Remember:</h3>
+                <div class="tip">
+                    <strong>"Clean code is not written by following a set of rules. You don't become a software
+                        craftsman by learning a list of what to do and what not to do. Professionalism and craftsmanship
+                        come from discipline and practice."</strong> - Robert C. Martin (Uncle Bob)
+                </div>
+            </div>
+
+            <!-- Section 11: Quick Exercises -->
+            <div class="topic">
+                <h2>🔹 Optional Practice</h2>
+
+                <h3>🎯 Challenge: Review Your Code</h3>
+                <div class="concept">
+                    <p>Go through your project and ask yourself:</p>
+                    <ol style="margin-left: 20px; line-height: 2;">
+                        <li>Are there any lines that need a comment to understand?</li>
+                        <li>Are there any method chains longer than 2 dots?</li>
+                        <li>Do all your variables have clear, descriptive names?</li>
+                        <li>Are there any "magic numbers" that should be constants?</li>
+                        <li>Could any complex conditions be extracted into methods?</li>
+                    </ol>
+                </div>
+
+                <h3 style="margin-top: 30px;">🎯 Challenge: Add More Helper Methods</h3>
+                <div class="concept">
+                    <p>Consider adding these to StateMachine for consistency:</p>
+                    <pre style="background: #1e1e1e; color: #4caf50; padding: 15px; border-radius: 8px;"><code>// Could add these for even cleaner code:
+public string GetCurrentStateName()
+{
+    return CurrentState.StateName;
+}
+
+public bool IsInState(EntityState state)
+{
+    return CurrentState == state;
+}</code></pre>
+                    <p style="margin-top: 15px;"><strong>Usage:</strong>
+                        <code>if (stateMachine.IsInState(player.IdleState))</code> is clearer than
+                        <code>if (stateMachine.CurrentState == player.IdleState)</code></p>
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div
+                style="margin-top: 50px; padding: 30px; background: white; border-radius: 10px; border: 2px solid #667eea; text-align: center;">
+                <h3 style="color: #667eea; margin-bottom: 20px;">✨ Section 1 Complete!</h3>
+                <p style="font-size: 1.1em; margin-bottom: 25px;">You've built a professional State Machine foundation
+                    with clean, maintainable code!</p>
+                <p style="margin-bottom: 25px;">Next section: Let's bring your character to life with movement,
+                    animations, and abilities!</p>
+                <div style="display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+                    <a href="lesson4.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        ← Lesson 4: Input System
+                    </a>
+                    <a href="../../index.html" class="btn"
+                        style="flex: 1; min-width: 200px; text-decoration: none; display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #4caf50 0%, #45a049 100%); color: white; border-radius: 8px; font-weight: bold;">
+                        Back to Course Overview →
+                    </a>
+                </div>
+            </div>
+
+        </div>
+
+        <footer style="margin-top: 50px;">
+            <p>&copy; 2026 Unity RPG Game Course - The Ultimate Guide to Creating an RPG Game in Unity 6</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <span style="color: #667eea;">Module 3: Advanced RPG Development 🎮</span>
+            </p>
+        </footer>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="../../assets/js/main.js"></script>
+</body>
+
+</html>
